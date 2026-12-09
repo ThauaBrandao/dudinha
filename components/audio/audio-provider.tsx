@@ -64,14 +64,19 @@ export function AudioProvider({ musica, children }: { musica: Musica | null; chi
     howl.fade(0, volumeRef.current, 2500);
   }, []);
 
+  // Cria o Howl de forma síncrona (precisa do módulo já carregado).
+  const criarRef = useRef<(() => Howl | null) | null>(null);
+
   useEffect(() => {
     if (!musica) return;
     setVolumeControlavel(detectarVolumeControlavel());
     let cancelado = false;
+    let modulo: typeof import("howler") | null = null;
 
-    import("howler").then(({ Howl }) => {
-      if (cancelado) return;
-      const howl = new Howl({
+    const criar = (): Howl | null => {
+      if (howlRef.current) return howlRef.current;
+      if (!modulo || cancelado) return null;
+      const howl = new modulo.Howl({
         src: [musica.arquivo],
         html5: true, // streaming, toca com o iPhone no silencioso, controles na tela de bloqueio
         preload: "metadata",
@@ -86,23 +91,50 @@ export function AudioProvider({ musica, children }: { musica: Musica | null; chi
         onplayerror: () => setStatus("pausado"),
       });
       howlRef.current = howl;
-      if (querTocarRef.current) tocarComFade(howl);
-    });
+      return howl;
+    };
+    criarRef.current = criar;
+
+    const carregarModulo = () =>
+      import("howler").then((mod) => {
+        modulo = mod;
+        if (querTocarRef.current) {
+          const howl = criar();
+          if (howl) tocarComFade(howl);
+        }
+      });
+
+    // Nada de áudio no carregamento: o módulo vem no tempo ocioso e o Howl nasce
+    // na primeira interação (o mesmo gesto que depois libera o play no celular).
+    const ocioso = window.requestIdleCallback
+      ? window.requestIdleCallback(() => void carregarModulo(), { timeout: 4000 })
+      : window.setTimeout(() => void carregarModulo(), 2500);
+    const primeiraInteracao = () => {
+      if (modulo) criar();
+      else void carregarModulo().then(criar);
+    };
+    window.addEventListener("pointerdown", primeiraInteracao, { capture: true, once: true });
+    window.addEventListener("keydown", primeiraInteracao, { capture: true, once: true });
 
     return () => {
       cancelado = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(ocioso);
+      else window.clearTimeout(ocioso);
+      window.removeEventListener("pointerdown", primeiraInteracao, { capture: true });
+      window.removeEventListener("keydown", primeiraInteracao, { capture: true });
       howlRef.current?.unload();
       howlRef.current = null;
+      criarRef.current = null;
     };
   }, [musica, tocarComFade]);
 
   const iniciar = useCallback(() => {
-    const howl = howlRef.current;
+    const howl = howlRef.current ?? criarRef.current?.() ?? null;
     if (!howl) {
       querTocarRef.current = true;
       return;
     }
-    if (howl.state() === "unloaded") return;
+    if (howl.state() === "unloaded") howl.load();
     tocarComFade(howl);
   }, [tocarComFade]);
 

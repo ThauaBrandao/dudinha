@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
-import { AnimatePresence, m, type PanInfo, type Variants } from "motion/react";
+import { AnimatePresence, animate, m, useTransform, type Variants } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { HeartIcon } from "@/components/ui/heart-icon";
 import { deckReducer, estadoInicialDeck } from "@/lib/deck";
+import { useArrastar } from "@/lib/use-arrastar";
 import { explosaoDeCoracoes } from "@/lib/confete";
 import { vibrar } from "@/lib/haptics";
 import { EASE_OUT_SOFT, SPRING_SUAVE } from "@/lib/motion";
@@ -25,9 +26,11 @@ const VOO: Variants = {
 
 const CARTA = "w-[min(19rem,80vw)] aspect-[3/4]";
 
-function Verso({ n }: { n: number }) {
+function Verso({ n, escondido }: { n: number; escondido: boolean }) {
   return (
-    <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-brand-wine-800 p-4 text-brand-gold-400 shadow-lift">
+    <div
+      aria-hidden={escondido || undefined}
+      className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-brand-wine-800 p-4 text-brand-gold-400 shadow-lift">
       <div className="absolute inset-3 rounded-[16px] border border-brand-gold-400/50" />
       <div
         className="absolute inset-6 rounded-[12px] opacity-[0.12]"
@@ -43,10 +46,11 @@ function Verso({ n }: { n: number }) {
   );
 }
 
-function Frente({ texto, n, total }: { texto: string; n: number; total: number }) {
+function Frente({ texto, n, total, escondido }: { texto: string; n: number; total: number; escondido: boolean }) {
   const longo = texto.length > 70;
   return (
     <div
+      aria-hidden={escondido || undefined}
       className="backface-hidden paper-texture absolute inset-0 flex flex-col rounded-lg p-6 text-brand-ink-900 shadow-lift"
       style={{ transform: "rotateY(180deg)" }}
     >
@@ -64,7 +68,58 @@ function Frente({ texto, n, total }: { texto: string; n: number; total: number }
         </p>
       </div>
       <HeartIcon className="size-6 self-end text-brand-rose-500" />
+      <span className="sr-only">Toque para ver o próximo.</span>
     </div>
+  );
+}
+
+type CartaProps = {
+  indice: number;
+  total: number;
+  texto: string;
+  virada: boolean;
+  direcao: number;
+  avancar: (dir: number) => void;
+};
+
+function CartaMotivo({ indice, total, texto, virada, direcao, avancar }: CartaProps) {
+  const { x, arrastou, handlers } = useArrastar({
+    eixo: "x",
+    aoSoltar: ({ dx, vx }) => {
+      const passou = Math.abs(dx) > 90 || Math.abs(vx) > 600;
+      if (passou) avancar(dx >= 0 ? 1 : -1);
+      // Só a carta virada sai voando; a fechada vira e volta ao centro.
+      if (!passou || !virada) animate(x, 0, { type: "spring", stiffness: 300, damping: 26 });
+    },
+  });
+  const rotate = useTransform(x, [-220, 220], [-14, 14]);
+
+  return (
+    <m.button
+      type="button"
+      custom={direcao}
+      {...handlers}
+      onClick={() => !arrastou.current && avancar(1)}
+      style={{ x, rotate }}
+      whileTap={{ scale: 0.98 }}
+      initial={{ scale: 0.94, y: 10, opacity: 0.6 }}
+      animate={{ scale: 1, y: 0, opacity: 1 }}
+      variants={VOO}
+      exit="saida"
+      transition={SPRING_SUAVE}
+      className="absolute inset-0 touch-pan-y rounded-lg text-left select-none"
+    >
+      <m.div
+        className="preserve-3d relative size-full"
+        initial={false}
+        animate={{ rotateY: virada ? 180 : 0 }}
+        transition={SPRING_SUAVE}
+      >
+        {/* Sem aria-label: o nome do botão é o texto da face que está à mostra. */}
+        <Verso n={indice + 1} escondido={virada} />
+        <Frente texto={texto} n={indice + 1} total={total} escondido={!virada} />
+      </m.div>
+    </m.button>
   );
 }
 
@@ -72,7 +127,6 @@ export function ReasonsDeck({ motivos, numero }: Props) {
   const [s, despachar] = useReducer(deckReducer, motivos.length, estadoInicialDeck);
   const [direcao, setDirecao] = useState(1);
   const comemorou = useRef(false);
-  const arrastou = useRef(false);
   const fimRef = useRef<HTMLDivElement>(null);
   const atual = motivos[s.indice] ?? "";
 
@@ -92,12 +146,6 @@ export function ReasonsDeck({ motivos, numero }: Props) {
     setDirecao(dir);
     vibrar(s.virada ? 6 : 12);
     despachar({ tipo: "avancar" });
-  }
-
-  function aoSoltar(_: unknown, info: PanInfo) {
-    if (Math.abs(info.offset.x) > 90 || Math.abs(info.velocity.x) > 500) {
-      avancar(info.offset.x >= 0 ? 1 : -1);
-    }
   }
 
   const restantes = Math.max(0, s.total - s.indice - 1);
@@ -120,38 +168,15 @@ export function ReasonsDeck({ motivos, numero }: Props) {
 
           <AnimatePresence custom={direcao} initial={false}>
             {!s.fim ? (
-              <m.button
+              <CartaMotivo
                 key={s.indice}
-                type="button"
-                custom={direcao}
-                onPointerDown={() => (arrastou.current = false)}
-                onDragStart={() => (arrastou.current = true)}
-                onClick={() => !arrastou.current && avancar(1)}
-                drag="x"
-                dragSnapToOrigin
-                dragElastic={0.6}
-                onDragEnd={aoSoltar}
-                whileTap={{ scale: 0.98 }}
-                initial={{ scale: 0.94, y: 10, opacity: 0.6 }}
-                animate={{ scale: 1, y: 0, opacity: 1 }}
-                variants={VOO}
-                exit="saida"
-                transition={SPRING_SUAVE}
-                className="absolute inset-0 touch-pan-y rounded-lg text-left"
-                aria-label={
-                  s.virada ? `Próximo motivo (${s.indice + 1} de ${s.total})` : `Virar o motivo ${s.indice + 1} de ${s.total}`
-                }
-              >
-                <m.div
-                  className="preserve-3d relative size-full"
-                  initial={false}
-                  animate={{ rotateY: s.virada ? 180 : 0 }}
-                  transition={SPRING_SUAVE}
-                >
-                  <Verso n={s.indice + 1} />
-                  <Frente texto={atual} n={s.indice + 1} total={s.total} />
-                </m.div>
-              </m.button>
+                indice={s.indice}
+                total={s.total}
+                texto={atual}
+                virada={s.virada}
+                direcao={direcao}
+                avancar={avancar}
+              />
             ) : (
               <m.div
                 key="fim"

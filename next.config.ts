@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // NEXT_DIST_DIR permite um build de verificação (ex.: .next/verificacao) sem brigar com o
+  // `npm run dev` aberto, que usa .next. Ver scripts/lighthouse.mjs.
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,

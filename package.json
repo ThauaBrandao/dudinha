@@ -16,7 +16,7 @@
     "fotos": "tsx scripts/otimizar-fotos.ts",
     "senha": "tsx scripts/hash-senha.ts",
     "icones": "tsx scripts/gerar-icones.ts",
-    "lighthouse": "tsx scripts/lighthouse.ts"
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -36,7 +36,6 @@
     "react-dom": "19.2.9",
     "react-leaflet": "5.0.0",
     "server-only": "0.0.1",
-    "tailwind-merge": "3.7.3",
     "yet-another-react-lightbox": "3.33.1",
     "zod": "4.6.7"
   },

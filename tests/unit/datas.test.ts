@@ -1,4 +1,4 @@
-import { formatarDataCurta, formatarDataLonga } from "@/lib/datas";
+import { formatarDataCurta, formatarDataLonga, formatarNumero } from "@/lib/datas";
 
 describe("formatarDataLonga", () => {
   it("escreve por extenso em pt-BR", () => {
@@ -14,5 +14,25 @@ describe("formatarDataLonga", () => {
 describe("formatarDataCurta", () => {
   it("usa mês abreviado", () => {
     expect(formatarDataCurta("2023-03-12")).toBe("12 mar 2023");
+  });
+});
+
+describe("formatarNumero", () => {
+  it("separa milhares com ponto, como no Brasil", () => {
+    expect(formatarNumero(0)).toBe("0");
+    expect(formatarNumero(999)).toBe("999");
+    expect(formatarNumero(1000)).toBe("1.000");
+    expect(formatarNumero(1234567)).toBe("1.234.567");
+    expect(formatarNumero(98_765_432_100)).toBe("98.765.432.100");
+  });
+
+  it("lida com negativos e decimais (vírgula)", () => {
+    expect(formatarNumero(-1234)).toBe("-1.234");
+    expect(formatarNumero(1234.5)).toBe("1.234,5");
+  });
+
+  it("bate com o Intl pt-BR para inteiros", () => {
+    const intl = new Intl.NumberFormat("pt-BR");
+    for (const n of [7, 42, 1000, 31_536_000, 120_000_000]) expect(formatarNumero(n)).toBe(intl.format(n));
   });
 });

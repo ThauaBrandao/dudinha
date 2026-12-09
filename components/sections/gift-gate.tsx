@@ -173,6 +173,7 @@ export function GiftGate({ ela, senha }: Props) {
 
   return (
     <m.div
+      id="presente"
       role="dialog"
       aria-modal="true"
       aria-labelledby={tituloId}
@@ -182,13 +183,14 @@ export function GiftGate({ ela, senha }: Props) {
       }
       animate={fase === "abrindo" && prefereMenosMovimento() ? { opacity: 0 } : undefined}
     >
-      {/* Fundo: gradiente suave que respira + corações */}
+      {/* Fundo: gradiente suave (estático: uma camada de tela inteira se movendo
+          seria redesenhada a cada quadro só para um efeito quase imperceptível) + corações */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          className="absolute -inset-1/2 will-change-transform motion-safe:animate-drift-a"
+          className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(40% 35% at 30% 30%, #f9d5dd 0%, transparent 70%), radial-gradient(35% 30% at 70% 65%, #f3dcc0 0%, transparent 70%), radial-gradient(30% 30% at 60% 20%, #f7c3cf 0%, transparent 70%)",
+              "radial-gradient(80% 70% at 10% 10%, #f9d5dd 0%, transparent 70%), radial-gradient(70% 60% at 90% 80%, #f3dcc0 0%, transparent 70%), radial-gradient(60% 60% at 70% -10%, #f7c3cf 0%, transparent 70%)",
             opacity: "var(--blob-opacity)",
           }}
         />
@@ -196,23 +198,15 @@ export function GiftGate({ ela, senha }: Props) {
       </div>
 
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 py-12 text-center">
-        <m.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: escondendoTextos ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE_OUT_SOFT }}
-          className="font-hand text-hand text-accent -rotate-2"
-        >
-          Para {ela}
-        </m.p>
-        <m.h1
-          id={tituloId}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: escondendoTextos ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: EASE_OUT_SOFT }}
-          className="mt-2 text-h1 font-medium"
-        >
-          Tenho uma surpresa pra você
-        </m.h1>
+        {/* Entrada em CSS: aparece na primeira pintura, sem esperar a hidratação (LCP). */}
+        <div className={cn("transition-opacity duration-500", escondendoTextos && "opacity-0")}>
+          <p className="animate-fade-up font-hand text-hand text-accent">
+            <span className="inline-block -rotate-2">Para {ela}</span>
+          </p>
+          <h1 id={tituloId} className="mt-2 animate-rise text-h1 font-medium">
+            Tenho uma surpresa pra você
+          </h1>
+        </div>
 
         <m.button
           ref={caixaRef}
@@ -224,13 +218,13 @@ export function GiftGate({ ela, senha }: Props) {
             "relative mt-8 aspect-square rounded-full transition-[width] duration-500 ease-out-soft",
             fase === "pergunta" ? "w-36" : "w-52 sm:w-60",
           )}
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ ...SPRING_SUAVE, delay: 0.2 }}
           whileHover={fase === "fechado" ? { rotate: [0, -3, 3, -2, 0], transition: { duration: 0.6 } } : undefined}
           whileTap={{ scale: 0.95 }}
         >
-          <CaixaPresente abrindo={fase === "abrindo" || fase === "revelando"} />
+          {/* Entrada em CSS num invólucro: aparece sem esperar o JS, e não briga com o scale do toque. */}
+          <span className="block size-full animate-pop-in">
+            <CaixaPresente abrindo={fase === "abrindo" || fase === "revelando"} />
+          </span>
         </m.button>
 
         <AnimatePresence mode="wait" initial={false}>

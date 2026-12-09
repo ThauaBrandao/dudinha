@@ -6,7 +6,7 @@ export function Blobs() {
   return (
     <div
       aria-hidden
-      className="motion-off-hidden pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      className="motion-off-hidden some-no-portao pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       style={{ opacity: "var(--blob-opacity)" }}
     >
       <div

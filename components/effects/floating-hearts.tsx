@@ -1,115 +1,50 @@
-"use client";
-
-import { useEffect, useRef } from "react";
+import { aleatorio } from "@/lib/aleatorio";
 import { CAMINHO_CORACAO, CORES_AMOR } from "@/lib/coracao";
-import { prefereMenosMovimento } from "@/lib/scroll";
 import { cn } from "@/lib/cn";
 
-type Coracao = {
-  x: number;
-  y: number;
-  tamanho: number;
-  velocidade: number;
-  amplitude: number;
-  fase: number;
-  alpha: number;
-  cor: string;
-};
+type Props = { quantidade?: number; className?: string };
 
-type Props = { quantidade?: number; className?: string; cores?: string[] };
-
-/** Corações subindo devagar. Canvas próprio (~2 KB), sem tsParticles. */
-export function FloatingHearts({ quantidade = 14, className, cores = CORES_AMOR }: Props) {
-  const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || prefereMenosMovimento()) return;
-
-    const caminho = new Path2D(CAMINHO_CORACAO);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let largura = 0;
-    let altura = 0;
-    let visivel = true;
-    let raf = 0;
-    let anterior = performance.now();
-
-    const novo = (emQualquerAltura: boolean): Coracao => ({
-      x: Math.random() * largura,
-      y: emQualquerAltura ? Math.random() * altura : altura + 30,
-      tamanho: 8 + Math.random() * 16,
-      velocidade: 12 + Math.random() * 26, // px/s
-      amplitude: 6 + Math.random() * 18,
-      fase: Math.random() * Math.PI * 2,
-      alpha: 0.25 + Math.random() * 0.45,
-      cor: cores[Math.floor(Math.random() * cores.length)] ?? "#E0607E",
-    });
-
-    const redimensionar = () => {
-      const r = canvas.getBoundingClientRect();
-      largura = r.width;
-      altura = r.height;
-      canvas.width = Math.round(largura * dpr);
-      canvas.height = Math.round(altura * dpr);
-    };
-    redimensionar();
-    const coracoes = Array.from({ length: quantidade }, () => novo(true));
-
-    const quadro = (agora: number) => {
-      const dt = Math.min((agora - anterior) / 1000, 0.05);
-      anterior = agora;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, largura, altura);
-      for (let i = 0; i < coracoes.length; i++) {
-        const c = coracoes[i]!;
-        c.y -= c.velocidade * dt;
-        c.fase += dt * 0.9;
-        if (c.y < -30) coracoes[i] = novo(false);
-        const escala = c.tamanho / 32;
-        ctx.save();
-        ctx.globalAlpha = c.alpha;
-        ctx.fillStyle = c.cor;
-        ctx.translate(c.x + Math.sin(c.fase) * c.amplitude, c.y);
-        ctx.rotate(Math.sin(c.fase * 0.7) * 0.25);
-        ctx.scale(escala, escala);
-        ctx.translate(-16, -15);
-        ctx.fill(caminho);
-        ctx.restore();
-      }
-      raf = requestAnimationFrame(quadro);
-    };
-
-    const iniciar = () => {
-      cancelAnimationFrame(raf);
-      if (!visivel || document.hidden) return;
-      anterior = performance.now();
-      raf = requestAnimationFrame(quadro);
-    };
-
-    const ro = new ResizeObserver(redimensionar);
-    ro.observe(canvas);
-    const io = new IntersectionObserver(([e]) => {
-      visivel = Boolean(e?.isIntersecting);
-      iniciar();
-    });
-    io.observe(canvas);
-    document.addEventListener("visibilitychange", iniciar);
-    iniciar();
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", iniciar);
-    };
-  }, [quantidade, cores]);
-
+/**
+ * Corações subindo devagar. Cada coração é um SVG com animação CSS de transform,
+ * que roda no compositor: nenhum trabalho por quadro na thread principal
+ * (um canvas redesenhado a cada quadro custava caro no celular).
+ * Posições "aleatórias" determinísticas: o HTML do servidor bate com o do cliente.
+ */
+export function FloatingHearts({ quantidade = 14, className }: Props) {
   return (
-    <canvas
-      ref={ref}
-      aria-hidden
-      className={cn("pointer-events-none absolute inset-0 size-full", className)}
-    />
+    <div aria-hidden className={cn("motion-off-hidden pointer-events-none absolute inset-0 overflow-hidden", className)}>
+      {Array.from({ length: quantidade }, (_, i) => {
+        const r = (k: number) => aleatorio(i * 31 + k);
+        const tamanho = 10 + r(1) * 16;
+        const duracao = 14 + r(2) * 14;
+        return (
+          <span
+            key={i}
+            className="absolute bottom-0 block will-change-transform animate-[subir_var(--d)_linear_infinite]"
+            style={
+              {
+                left: `${r(3) * 96}%`,
+                "--d": `${duracao}s`,
+                animationDelay: `-${r(4) * duracao}s`,
+              } as React.CSSProperties
+            }
+          >
+            <span
+              className="block animate-[balancar_var(--b)_ease-in-out_infinite_alternate]"
+              style={{ "--b": `${2.5 + r(5) * 2.5}s` } as React.CSSProperties}
+            >
+              <svg
+                viewBox="0 0 32 30"
+                width={tamanho}
+                height={tamanho}
+                style={{ opacity: 0.3 + r(6) * 0.45 }}
+              >
+                <path d={CAMINHO_CORACAO} fill={CORES_AMOR[Math.floor(r(7) * CORES_AMOR.length)]} />
+              </svg>
+            </span>
+          </span>
+        );
+      })}
+    </div>
   );
 }

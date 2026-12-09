@@ -45,7 +45,8 @@ const entrada = {
 
 export function HeroCounter({ ela, ele, inicio, foto, proximaSecao, aviso }: Props) {
   const { aberto } = useExperiencia();
-  const agora = useAgora();
+  // Atrás do portão ninguém vê o contador: só passa a contar quando o presente abre.
+  const agora = useAgora(1000, aberto);
   const dataInicio = useMemo(() => new Date(inicio), [inicio]);
   const partes = agora ? diferenca(dataInicio, agora) : null;
   const extras = agora ? curiosidades(dataInicio, agora) : null;
@@ -64,8 +65,12 @@ export function HeroCounter({ ela, ele, inicio, foto, proximaSecao, aviso }: Pro
     }
   }
 
+  // Antes do primeiro ano, "0 anos" só ocupa espaço: a casa dos anos aparece quando chegar a 1.
+  const unidades = partes && partes.anos === 0 ? UNIDADES.slice(1) : UNIDADES;
+
   const resumo = partes
-    ? UNIDADES.slice(0, 3)
+    ? unidades
+        .slice(0, 3)
         .map((u) => `${partes[u.chave]} ${partes[u.chave] === 1 ? u.singular : u.plural}`)
         .join(", ")
     : "";
@@ -78,7 +83,7 @@ export function HeroCounter({ ela, ele, inicio, foto, proximaSecao, aviso }: Pro
       className="relative isolate flex min-h-svh flex-col overflow-hidden bg-brand-wine-800 text-brand-cream-100"
     >
       {/* Foto de capa com Ken Burns */}
-      <div aria-hidden={!foto} className="absolute inset-0 -z-10">
+      <div aria-hidden={!foto} className="pausa-no-portao absolute inset-0 -z-10">
         {foto ? (
           <div className="absolute inset-0 will-change-transform motion-safe:animate-ken-burns">
             <Photo foto={foto} alt={`${ela} e ${ele}`} fill priority sizes="100vw" />
@@ -130,12 +135,12 @@ export function HeroCounter({ ela, ele, inicio, foto, proximaSecao, aviso }: Pro
           animate={estado}
           role="timer"
           aria-label={resumo ? `Juntos há ${resumo}` : "Tempo juntos"}
-          className="mt-10 grid w-full max-w-3xl grid-cols-3 gap-x-2 gap-y-6 md:grid-cols-6"
+          className="mt-10 flex w-full max-w-3xl flex-wrap justify-center gap-y-6"
         >
-          {UNIDADES.map((u) => {
+          {unidades.map((u) => {
             const v = partes ? partes[u.chave] : null;
             return (
-              <div key={u.chave} className="flex flex-col items-center">
+              <div key={u.chave} className="flex w-1/3 flex-col items-center px-1 md:w-auto md:flex-1">
                 <FlipNumber
                   valor={v}
                   className="font-display text-[clamp(2.25rem,1.6rem+3vw,3.75rem)] leading-none font-medium"
@@ -150,20 +155,26 @@ export function HeroCounter({ ela, ele, inicio, foto, proximaSecao, aviso }: Pro
 
         <m.div custom={3} variants={entrada} initial="oculto" animate={estado} className="mt-10">
           <p className="font-display text-lead text-brand-cream-100">
-            São <strong className="font-semibold">{extras ? formatarNumero(extras.dias) : "…"}</strong> dias te
-            amando 💗
+            {extras?.dias === 1 ? "É" : "São"}{" "}
+            <strong className="font-semibold">{extras ? formatarNumero(extras.dias) : "…"}</strong>{" "}
+            {extras?.dias === 1 ? "dia" : "dias"} te amando 💗
           </p>
           {extras ? (
             <ul className="mt-5 flex flex-wrap justify-center gap-2 text-sm text-brand-cream-100/90">
               <li className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
                 ≈ {formatarNumero(extras.batidas)} batidas do meu coração por você
               </li>
-              <li className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
-                {formatarNumero(extras.finsDeSemana)} fins de semana juntos
-              </li>
-              <li className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
-                {formatarNumero(extras.luasCheias)} luas cheias
-              </li>
+              {extras.finsDeSemana > 0 ? (
+                <li className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+                  {formatarNumero(extras.finsDeSemana)}{" "}
+                  {extras.finsDeSemana === 1 ? "fim de semana juntos" : "fins de semana juntos"}
+                </li>
+              ) : null}
+              {extras.luasCheias > 0 ? (
+                <li className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+                  {formatarNumero(extras.luasCheias)} {extras.luasCheias === 1 ? "lua cheia" : "luas cheias"}
+                </li>
+              ) : null}
             </ul>
           ) : null}
         </m.div>

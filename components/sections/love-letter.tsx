@@ -53,7 +53,7 @@ function Envelope({ fase, aoAbrir }: { fase: Fase; aoAbrir: () => void }) {
       type="button"
       onClick={aoAbrir}
       disabled={abrindo}
-      aria-label="Abrir a carta"
+      aria-label="Toque no selo para abrir a carta"
       className="perspective group relative mx-auto block aspect-[3/2] w-[min(22rem,86vw)] disabled:cursor-default"
     >
       {/* Fundo do envelope */}

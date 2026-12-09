@@ -2,22 +2,39 @@
 
 import { useEffect, useState } from "react";
 
-/** Id da seção que está cruzando o meio da tela. */
+/**
+ * Id da seção que está cruzando o meio da tela.
+ * As seções montam aos poucos depois que o presente abre, então novas seções que entram
+ * em #conteudo também passam a ser observadas.
+ */
 export function useSecaoAtiva(ids: readonly string[]): string {
   const [ativa, setAtiva] = useState(ids[0] ?? "");
 
   useEffect(() => {
-    const elementos = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    const observadas = new Set<Element>();
     const io = new IntersectionObserver(
       (entradas) => {
         for (const e of entradas) if (e.isIntersecting) setAtiva(e.target.id);
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    elementos.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const observarNovas = () => {
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && !observadas.has(el)) {
+          observadas.add(el);
+          io.observe(el);
+        }
+      }
+    };
+    observarNovas();
+    const conteudo = document.getElementById("conteudo");
+    const mo = conteudo ? new MutationObserver(observarNovas) : null;
+    if (conteudo) mo?.observe(conteudo, { childList: true });
+    return () => {
+      io.disconnect();
+      mo?.disconnect();
+    };
   }, [ids]);
 
   return ativa;

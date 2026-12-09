@@ -20,5 +20,13 @@ export function formatarDataCurta(dataISO: string): string {
   return `${d} ${MESES[m - 1]!.slice(0, 3)} ${a}`;
 }
 
-const numero = new Intl.NumberFormat("pt-BR");
-export const formatarNumero = (n: number) => numero.format(n);
+/**
+ * 1234567 → "1.234.567"; 1234.5 → "1.234,5".
+ * Sem Intl de propósito: o primeiro formatador Intl da página carrega os dados de idioma e
+ * custava dezenas de milissegundos no carregamento do celular, só para pôr pontos num número.
+ */
+export function formatarNumero(n: number): string {
+  const [inteiro = "0", decimal] = String(Math.abs(n)).split(".");
+  const comPontos = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${n < 0 ? "-" : ""}${comPontos}${decimal ? `,${decimal}` : ""}`;
+}

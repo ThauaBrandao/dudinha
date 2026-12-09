@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { m } from "motion/react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -8,6 +8,7 @@ import { Section } from "@/components/ui/section";
 import { Photo } from "@/components/ui/photo";
 import { LightboxSobDemanda, type SlideFoto } from "@/components/ui/lightbox-sob-demanda";
 import { rotacaoPolaroid } from "@/lib/aleatorio";
+import { useArrastar } from "@/lib/use-arrastar";
 import { formatarDataCurta, formatarDataLonga } from "@/lib/datas";
 import { EASE_OUT_SOFT, SPRING_SUAVE } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -37,6 +38,7 @@ function Polaroid({ mem, i, sizes }: { mem: MemoriaComFoto; i: number; sizes: st
       </div>
       <figcaption className="absolute inset-x-3 bottom-2.5 text-center text-brand-ink-900">
         <span className="block truncate font-hand text-2xl leading-tight">{mem.legenda}</span>
+        {/* Espaço entre legenda e data no texto (os dois são blocos): sem ele, leitores e comandos de voz leem "legenda2 abr". */}{" "}
         {mem.data ? (
           <time dateTime={mem.data} className="block font-hand text-lg leading-none text-[#8a6420]">
             {formatarDataCurta(mem.data)}
@@ -45,6 +47,15 @@ function Polaroid({ mem, i, sizes }: { mem: MemoriaComFoto; i: number; sizes: st
       </figcaption>
     </figure>
   );
+}
+
+/**
+ * Nome acessível do botão da polaroid. Precisa conter o texto visível (legenda e data),
+ * para quem usa comando de voz conseguir "clicar em" o que está escrito (WCAG 2.5.3).
+ */
+function rotuloPolaroid(mem: MemoriaComFoto, i: number) {
+  const visivel = [mem.legenda || `Memória ${i + 1}`, mem.data ? formatarDataCurta(mem.data) : ""].filter(Boolean).join(" ");
+  return mem.foto ? `Ampliar foto: ${visivel}` : visivel;
 }
 
 function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i: number) => void }) {
@@ -80,7 +91,7 @@ function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i:
                 onClick={() => (i === atual ? abrir(i) : api?.scrollTo(i))}
                 className="block w-full transition-transform duration-500 ease-out-soft"
                 style={{ transform: `rotate(${rotacaoPolaroid(i)}deg) scale(${i === atual ? 1 : 0.92})` }}
-                aria-label={mem.foto ? `Ampliar: ${mem.legenda}` : mem.legenda}
+                aria-label={rotuloPolaroid(mem, i)}
               >
                 <Polaroid mem={mem} i={i} sizes="78vw" />
               </button>
@@ -115,47 +126,70 @@ function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i:
   );
 }
 
+function PolaroidArrastavel({
+  mem,
+  i,
+  mesa,
+  noTopo,
+  trazerAoTopo,
+  abrir,
+}: {
+  mem: MemoriaComFoto;
+  i: number;
+  mesa: RefObject<HTMLDivElement | null>;
+  noTopo: boolean;
+  trazerAoTopo: () => void;
+  abrir: (i: number) => void;
+}) {
+  const r = rotacaoPolaroid(i);
+  const { x, y, arrastou, handlers } = useArrastar({ eixo: "xy", limite: mesa });
+
+  return (
+    <m.div
+      className="relative mb-12 break-inside-avoid"
+      style={{ zIndex: noTopo ? 20 : 1 }}
+      initial={{ opacity: 0, y: -70, rotate: r - 12, scale: 1.08 }}
+      whileInView={{ opacity: 1, y: 0, rotate: r, scale: 1 }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ ...SPRING_SUAVE, delay: (i % 6) * 0.08, opacity: { duration: 0.4, ease: EASE_OUT_SOFT } }}
+      whileHover={{ scale: 1.03 }}
+    >
+      {/* Camada interna arrastável: a externa cuida da entrada, esta só do arraste. */}
+      <m.button
+        type="button"
+        {...handlers}
+        onPointerDown={(e) => {
+          trazerAoTopo();
+          handlers.onPointerDown(e);
+        }}
+        onClick={() => !arrastou.current && abrir(i)}
+        style={{ x, y }}
+        className="block w-full cursor-grab touch-none text-left select-none active:cursor-grabbing"
+        aria-label={rotuloPolaroid(mem, i)}
+      >
+        <Polaroid mem={mem} i={i} sizes="(min-width: 1024px) 22rem, 45vw" />
+      </m.button>
+    </m.div>
+  );
+}
+
 function Mesa({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i: number) => void }) {
   const mesa = useRef<HTMLDivElement>(null);
-  const arrastando = useRef(false);
   const [topo, setTopo] = useState<number | null>(null);
 
   return (
     <div ref={mesa} className="relative hidden columns-2 gap-10 md:block lg:columns-3">
-      {memorias.map((mem, i) => {
-        const r = rotacaoPolaroid(i);
-        return (
-          <m.div
-            key={i}
-            className="mb-12 break-inside-avoid"
-            style={{ zIndex: topo === i ? 20 : 1, position: "relative" }}
-            initial={{ opacity: 0, y: -70, rotate: r - 12, scale: 1.08 }}
-            whileInView={{ opacity: 1, y: 0, rotate: r, scale: 1 }}
-            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-            transition={{ ...SPRING_SUAVE, delay: (i % 6) * 0.08, opacity: { duration: 0.4, ease: EASE_OUT_SOFT } }}
-            drag
-            dragConstraints={mesa}
-            dragElastic={0.18}
-            dragMomentum={false}
-            whileDrag={{ scale: 1.06, rotate: 0, cursor: "grabbing" }}
-            whileHover={{ scale: 1.03, rotate: r / 2 }}
-            onPointerDown={() => {
-              arrastando.current = false;
-              setTopo(i);
-            }}
-            onDragStart={() => (arrastando.current = true)}
-          >
-            <button
-              type="button"
-              onClick={() => !arrastando.current && abrir(i)}
-              className="block w-full cursor-grab text-left"
-              aria-label={mem.foto ? `Ampliar: ${mem.legenda}` : mem.legenda}
-            >
-              <Polaroid mem={mem} i={i} sizes="(min-width: 1024px) 22rem, 45vw" />
-            </button>
-          </m.div>
-        );
-      })}
+      {memorias.map((mem, i) => (
+        <PolaroidArrastavel
+          key={i}
+          mem={mem}
+          i={i}
+          mesa={mesa}
+          noTopo={topo === i}
+          trazerAoTopo={() => setTopo(i)}
+          abrir={abrir}
+        />
+      ))}
     </div>
   );
 }
