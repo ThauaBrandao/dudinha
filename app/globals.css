@@ -1,1 +1,364 @@
 @import "tailwindcss";
+
+/* Modo noite: classe .night no <html>. */
+@custom-variant night (&:where(.night, .night *));
+
+/* ---------- Tokens semânticos (trocam no modo noite) ---------- */
+:root {
+  --bg: #fff5f7;
+  --surface: #ffffff;
+  --surface-soft: #f9d5dd;
+  --paper: #fbf6ee;
+  --text: #2a1b22;
+  --text-strong: #6b1f3a;
+  --text-muted: #6e5560;
+  --accent: #b83a58;
+  --accent-hover: #9e2f4c;
+  --on-accent: #ffffff;
+  --heart: #e0607e;
+  --gold: #d4a657;
+  --gold-text: #8a6420;
+  --night: #140b1a;
+  --success: #2f7a5b;
+  --error: #b3261e;
+  --line: rgb(107 31 58 / 0.14);
+  --grain-opacity: 0.05;
+  --blob-opacity: 0.38;
+  color-scheme: light;
+}
+
+.night {
+  --bg: #140b1a;
+  --surface: #22142b;
+  --surface-soft: #2e1c38;
+  --paper: #f3eadb;
+  --text: #fbf6ee;
+  --text-strong: #f9d5dd;
+  --text-muted: #c9b3c0;
+  --accent: #f08da5;
+  --accent-hover: #f5a9bb;
+  --on-accent: #140b1a;
+  --heart: #f08da5;
+  --gold-text: #e3c07f;
+  --success: #6fcf9f;
+  --error: #ff8a80;
+  --line: rgb(249 213 221 / 0.16);
+  --grain-opacity: 0.08;
+  --blob-opacity: 0.22;
+  color-scheme: dark;
+}
+
+/* Tema de festa (aniversário dela): só acentos. */
+.festa {
+  --gold: #e8b94a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-paper: var(--paper);
+  --color-text: var(--text);
+  --color-strong: var(--text-strong);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-heart: var(--heart);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-night: var(--night);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-line: var(--line);
+
+  --font-display: var(--font-fraunces), "Georgia", serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Segoe Print", cursive;
+}
+
+@theme {
+  /* Paleta bruta (para casos fixos, ex.: papel da carta, céu do final) */
+  --color-brand-rose-50: #fff5f7;
+  --color-brand-blush-200: #f9d5dd;
+  --color-brand-rose-500: #e0607e;
+  --color-brand-rose-600: #b83a58;
+  --color-brand-wine-800: #6b1f3a;
+  --color-brand-cream-100: #fbf6ee;
+  --color-brand-gold-400: #d4a657;
+  --color-brand-ink-900: #2a1b22;
+  --color-brand-night-950: #140b1a;
+
+  /* Tipografia fluida */
+  --text-hero: clamp(2.75rem, 1.6rem + 5.2vw, 5.5rem);
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.02em;
+  --text-h1: clamp(2rem, 1.4rem + 2.8vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-hand: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --text-hand--line-height: 1.1;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.18em;
+
+  /* Forma */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-paper: 4px;
+
+  --shadow-soft: 0 1px 2px rgb(107 31 58 / 0.06), 0 8px 24px -8px rgb(107 31 58 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(107 31 58 / 0.08), 0 24px 48px -16px rgb(107 31 58 / 0.3);
+  --shadow-paper: 0 1px 1px rgb(42 27 34 / 0.08), 0 12px 28px -12px rgb(42 27 34 / 0.35);
+
+  /* Movimento */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-ken-burns: ken-burns 24s var(--ease-in-out-soft) infinite alternate;
+  --animate-vinyl: vinyl 3.2s linear infinite;
+  --animate-drift-a: drift-a 48s ease-in-out infinite alternate;
+  --animate-drift-b: drift-b 56s ease-in-out infinite alternate;
+  --animate-drift-c: drift-c 42s ease-in-out infinite alternate;
+  --animate-nudge: nudge 1.8s var(--ease-in-out-soft) infinite;
+  --animate-shake: shake 0.45s var(--ease-in-out-soft);
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.04) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.16) translate3d(-2%, -2%, 0);
+    }
+  }
+  @keyframes vinyl {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes drift-a {
+    to {
+      transform: translate3d(18vw, 12vh, 0) scale(1.15);
+    }
+  }
+  @keyframes drift-b {
+    to {
+      transform: translate3d(-16vw, -10vh, 0) scale(0.9);
+    }
+  }
+  @keyframes drift-c {
+    to {
+      transform: translate3d(10vw, -14vh, 0) scale(1.1);
+    }
+  }
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.55;
+    }
+    50% {
+      transform: translateY(8px);
+      opacity: 1;
+    }
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-8px);
+    }
+    40% {
+      transform: translateX(7px);
+    }
+    60% {
+      transform: translateX(-5px);
+    }
+    80% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    transition:
+      background-color 0.5s var(--ease-in-out-soft),
+      color 0.5s var(--ease-in-out-soft);
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--text-strong);
+    font-variation-settings:
+      "SOFT" 60,
+      "opsz" 96;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--surface-soft);
+    color: var(--text-strong);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--heart);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  dialog::backdrop {
+    background: rgb(20 11 26 / 0.55);
+    backdrop-filter: blur(4px);
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ---------- Utilitários de identidade ---------- */
+@utility container-page {
+  width: 100%;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility section-pad {
+  padding-block: clamp(4.5rem, 3rem + 6vw, 8rem);
+}
+
+@utility measure {
+  max-width: 34rem;
+}
+
+@utility tape {
+  position: absolute;
+  width: 72px;
+  height: 22px;
+  background: rgb(212 166 87 / 0.45);
+  clip-path: polygon(
+    3% 0,
+    97% 4%,
+    100% 25%,
+    97% 50%,
+    100% 75%,
+    96% 100%,
+    4% 96%,
+    0 75%,
+    3% 50%,
+    0 25%
+  );
+  box-shadow: 0 1px 2px rgb(42 27 34 / 0.12);
+}
+
+@utility paper-texture {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgb(138 100 32 / 0.05) 1px, transparent 1px),
+    radial-gradient(rgb(107 31 58 / 0.035) 1px, transparent 1px);
+  background-size:
+    18px 18px,
+    27px 27px;
+  background-position:
+    0 0,
+    9px 13px;
+}
+
+@utility glass {
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@utility perspective {
+  perspective: 1200px;
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.2s !important;
+  }
+  .motion-off-hidden {
+    display: none !important;
+  }
+}
