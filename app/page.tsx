@@ -8,6 +8,9 @@ import { GiftGate } from "@/components/sections/gift-gate";
 import { HeroCounter } from "@/components/sections/hero-counter";
 import { Timeline } from "@/components/sections/timeline";
 import { PolaroidGallery } from "@/components/sections/polaroid-gallery";
+import { ReasonsDeck } from "@/components/sections/reasons-deck";
+import { LoveLetter } from "@/components/sections/love-letter";
+import { Finale } from "@/components/sections/finale";
 import { SmoothScroll } from "@/components/effects/smooth-scroll";
 
 export default function Home() {
@@ -42,6 +45,21 @@ export default function Home() {
               memorias={c.galeria.map((g) => ({ legenda: g.legenda, data: g.data, foto: foto(g.foto) }))}
             />
           ) : null}
+          {tem("motivos") ? <ReasonsDeck numero={numero("motivos")} motivos={c.motivos} /> : null}
+          {tem("carta") && c.carta ? (
+            <LoveLetter
+              numero={numero("carta")}
+              texto={c.carta.texto}
+              saudacao={c.carta.saudacao}
+              assinatura={c.carta.assinatura}
+              ele={c.casal.ele}
+            />
+          ) : null}
+          <Finale
+            frase={c.extras.fraseFinal ?? "Essa é só a primeira página."}
+            apelido={c.casal.apelidoDela}
+            ele={c.casal.ele}
+          />
         </main>
         <MusicPlayer />
       </AudioProvider>
