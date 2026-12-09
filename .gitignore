@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel/
+# Fotos originais têm EXIF com GPS: nunca versionar nem publicar.
+fotos-originais/
+test-results/
+playwright-report/
+lighthouse/
+.DS_Store
