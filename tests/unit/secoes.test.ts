@@ -1,0 +1,31 @@
+import { carregarConteudo } from "@/content/carregar";
+import { secoesAtivas } from "@/content/secoes";
+import exemplo from "@/content/conteudo.json";
+
+const base = () => carregarConteudo(structuredClone(exemplo));
+
+describe("secoesAtivas", () => {
+  it("lista as seções na ordem da rolagem, capa primeiro e fim por último", () => {
+    const ids = secoesAtivas(base());
+    expect(ids[0]).toBe("capa");
+    expect(ids.at(-1)).toBe("fim");
+    expect(ids.indexOf("historia")).toBeLessThan(ids.indexOf("carta"));
+  });
+
+  it("omite seções com lista vazia", () => {
+    const c = base();
+    c.motivos = [];
+    c.cupons = [];
+    const ids = secoesAtivas(c);
+    expect(ids).not.toContain("motivos");
+    expect(ids).not.toContain("cupons");
+  });
+
+  it("omite o pedido quando a flag está desligada e inclui quando ligada", () => {
+    const c = base();
+    c.pedido.ativo = false;
+    expect(secoesAtivas(c)).not.toContain("pedido");
+    c.pedido.ativo = true;
+    expect(secoesAtivas(c)).toContain("pedido");
+  });
+});

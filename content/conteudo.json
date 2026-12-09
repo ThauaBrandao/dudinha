@@ -1,0 +1,220 @@
+{
+  "_comoEditar": "Este é o ÚNICO arquivo de textos do site. Troque os exemplos pelos dados de vocês. Fotos: coloque os originais em fotos-originais/ e rode `npm run fotos`. Senha: rode `npm run senha -- \"sua resposta\"` e cole o hash em senha.respostaHash. Detalhes no README.",
+  "casal": {
+    "ele": "Ele",
+    "ela": "Ela",
+    "apelidoDela": "meu bem",
+    "inicioNamoro": "2023-03-12T20:30:00-03:00",
+    "fotoCapa": "/fotos/capa.jpg",
+    "aniversarioDela": "08-24",
+    "whatsapp": "5511999999999"
+  },
+  "senha": {
+    "ativa": true,
+    "pergunta": "Qual a data do nosso primeiro beijo? (DDMMAAAA)",
+    "dica": "Foi num domingo de março…",
+    "respostaHash": "323720721a62606b43c3436954c3096404d23b29cec7a90f277d90604292edec"
+  },
+  "musica": {
+    "arquivo": "/audio/nossa-musica.mp3",
+    "titulo": "Nossa música",
+    "artista": "Coloque o nome do artista"
+  },
+  "linhaDoTempo": [
+    {
+      "data": "2022-11-05",
+      "titulo": "O dia em que te conheci",
+      "texto": "Uma festa que eu quase não fui. Você riu de uma piada boba minha e eu passei o resto da noite tentando te fazer rir de novo.",
+      "foto": "/fotos/conheci.jpg",
+      "local": "Casa de uma amiga"
+    },
+    {
+      "data": "2022-12-10",
+      "titulo": "Nosso primeiro encontro",
+      "texto": "Café que virou almoço, que virou passeio, que virou jantar. A gente não queria que o dia acabasse.",
+      "foto": "/fotos/encontro.jpg",
+      "local": "Um café no centro"
+    },
+    {
+      "data": "2023-03-12",
+      "titulo": "O primeiro beijo e o sim",
+      "texto": "Foi ali que eu tive certeza. Você disse sim e eu esqueci como se respirava por uns segundos.",
+      "foto": "/fotos/beijo.jpg",
+      "local": "Parque Ibirapuera"
+    },
+    {
+      "data": "2023-07-21",
+      "titulo": "Nossa primeira viagem",
+      "texto": "Estrada, música alta, mapa errado e a melhor vista do mundo: você dormindo no banco do passageiro.",
+      "foto": "/fotos/viagem.jpg",
+      "local": "Serra da Mantiqueira"
+    },
+    {
+      "data": "2024-03-12",
+      "titulo": "Um ano de nós",
+      "texto": "Trezentos e sessenta e cinco dias e eu ainda fico bobo quando você chega.",
+      "foto": "/fotos/um-ano.jpg",
+      "local": "Nosso restaurante"
+    }
+  ],
+  "galeria": [
+    { "foto": "/fotos/g01.jpg", "legenda": "Domingo preguiçoso", "data": "2023-04-02" },
+    { "foto": "/fotos/g02.jpg", "legenda": "Você e o pôr do sol", "data": "2023-05-14" },
+    { "foto": "/fotos/g03.jpg", "legenda": "Nossa primeira foto juntos", "data": "2023-03-12" },
+    { "foto": "/fotos/g04.jpg", "legenda": "Aquele sorvete", "data": "2023-08-19" },
+    { "foto": "/fotos/g05.jpg", "legenda": "Show inesquecível", "data": "2023-10-07" },
+    { "foto": "/fotos/g06.jpg", "legenda": "Natal com a sua família", "data": "2023-12-24" },
+    { "foto": "/fotos/g07.jpg", "legenda": "Praia, finalmente", "data": "2024-01-20" },
+    { "foto": "/fotos/g08.jpg", "legenda": "Só nós dois", "data": "2024-06-12" }
+  ],
+  "motivos": [
+    "Seu sorriso de manhã, antes mesmo de abrir os olhos.",
+    "O jeito que você ri das minhas piadas ruins.",
+    "Você me escuta de verdade.",
+    "Sua coragem, mesmo quando está com medo.",
+    "O barulhinho que você faz quando a comida está boa.",
+    "Você deixa qualquer lugar com cara de casa.",
+    "Seu abraço, que conserta qualquer dia.",
+    "A forma como você cuida das pessoas que ama.",
+    "Você canta errado as músicas e não liga.",
+    "Seu cheiro no meu travesseiro.",
+    "Você acredita em mim mais do que eu mesmo.",
+    "As mensagens de bom dia que chegam sem aviso.",
+    "Sua teimosia (às vezes).",
+    "O jeito que você segura minha mão na rua.",
+    "Você transforma problema em plano.",
+    "Seus olhos quando você fala do que ama.",
+    "A paz que eu sinto do seu lado.",
+    "Você me faz querer ser melhor.",
+    "Porque com você até fila de banco fica boa.",
+    "Porque é você. Simples assim."
+  ],
+  "lugares": [
+    {
+      "nome": "Onde nos conhecemos",
+      "lat": -23.5566,
+      "lng": -46.6866,
+      "foto": "/fotos/l01.jpg",
+      "memoria": "A festa que eu quase não fui.",
+      "data": "2022-11-05"
+    },
+    {
+      "nome": "Primeiro encontro",
+      "lat": -23.5475,
+      "lng": -46.6361,
+      "foto": "/fotos/l02.jpg",
+      "memoria": "O café que virou o dia inteiro.",
+      "data": "2022-12-10"
+    },
+    {
+      "nome": "Primeiro beijo",
+      "lat": -23.5874,
+      "lng": -46.6576,
+      "foto": "/fotos/l03.jpg",
+      "memoria": "Debaixo daquela árvore, perto do lago.",
+      "data": "2023-03-12"
+    },
+    {
+      "nome": "Nossa primeira viagem",
+      "lat": -22.7389,
+      "lng": -45.5913,
+      "foto": "/fotos/l04.jpg",
+      "memoria": "Frio, fondue e a gente rindo de tudo.",
+      "data": "2023-07-21"
+    }
+  ],
+  "quiz": [
+    {
+      "pergunta": "Onde foi nosso primeiro encontro?",
+      "opcoes": ["No cinema", "Num café no centro", "Na praia"],
+      "correta": 1,
+      "reacao": "Você lembrou! 🥹"
+    },
+    {
+      "pergunta": "Qual foi a primeira música que ouvimos juntos?",
+      "opcoes": ["Aquela do carro", "Uma do show", "A da festa"],
+      "correta": 0,
+      "reacao": "Até hoje eu canto ela pensando em você."
+    },
+    {
+      "pergunta": "O que eu pedi no nosso primeiro jantar?",
+      "opcoes": ["Pizza", "Risoto", "Hambúrguer"],
+      "correta": 1,
+      "reacao": "E derrubei metade na camisa, né? 😅"
+    },
+    {
+      "pergunta": "Qual é a minha mania que você mais acha graça?",
+      "opcoes": ["Cantar no banho", "Falar sozinho", "Dançar cozinhando"],
+      "correta": 2,
+      "reacao": "Você é minha plateia favorita."
+    },
+    {
+      "pergunta": "Para onde vai ser nossa próxima viagem?",
+      "opcoes": ["Itália", "Chile", "Onde você quiser"],
+      "correta": 2,
+      "reacao": "Pode escolher. Eu vou junto."
+    }
+  ],
+  "cupons": [
+    {
+      "titulo": "Vale uma massagem",
+      "emoji": "💆‍♀️",
+      "descricao": "Trinta minutos, sem reclamar e sem pressa.",
+      "validade": "sem validade"
+    },
+    {
+      "titulo": "Vale um jantar especial",
+      "emoji": "🍝",
+      "descricao": "Eu cozinho, eu lavo a louça, você só aproveita.",
+      "validade": "sem validade"
+    },
+    {
+      "titulo": "Vale um dia do seu jeito",
+      "emoji": "👑",
+      "descricao": "Você manda, eu obedeço. O dia inteiro.",
+      "validade": "sem validade"
+    },
+    {
+      "titulo": "Vale um café na cama",
+      "emoji": "☕",
+      "descricao": "Com aquele pão de queijo que você ama.",
+      "validade": "sem validade"
+    },
+    {
+      "titulo": "Vale uma maratona de série",
+      "emoji": "🍿",
+      "descricao": "Você escolhe a série e eu não durmo no meio. Prometo tentar.",
+      "validade": "sem validade"
+    },
+    {
+      "titulo": "Vale um abraço demorado",
+      "emoji": "🤗",
+      "descricao": "Daqueles que não têm hora para acabar.",
+      "validade": "para sempre"
+    }
+  ],
+  "sonhos": [
+    { "texto": "Fazer nossa primeira viagem juntos", "realizado": true },
+    { "texto": "Adotar um cachorro", "realizado": false },
+    { "texto": "Conhecer a Itália juntos", "realizado": false },
+    { "texto": "Ver a aurora boreal", "realizado": false },
+    { "texto": "Aprender a dançar forró", "realizado": true },
+    { "texto": "Morar juntos", "realizado": false },
+    { "texto": "Acampar e ver as estrelas", "realizado": false },
+    "Envelhecer do seu lado"
+  ],
+  "carta": {
+    "saudacao": "Meu amor,",
+    "texto": "Eu fiquei um tempão pensando em como começar esta carta, e cheguei à conclusão de que não existe um jeito certo de caber você em palavras.\n\nDesde aquele dia, a minha vida ganhou cor de um jeito que eu nem sabia que faltava. Você chegou devagar e, quando eu vi, já estava em tudo: nas minhas manhãs, nas músicas, nos planos e até nos silêncios.\n\nObrigado por me escolher todos os dias, inclusive nos dias difíceis. Obrigado pela paciência, pelas risadas, pelos abraços que consertam tudo e por me deixar ser eu mesmo do seu lado.\n\nEste site é só um jeitinho de guardar um pouco da nossa história num lugar só. A melhor parte ainda está por vir, e eu mal posso esperar para viver cada página com você.",
+    "assinatura": "Com todo o meu amor, Ele"
+  },
+  "pedido": {
+    "ativo": false,
+    "pergunta": "Quer casar comigo?",
+    "respostaSim": "Você acabou de me fazer a pessoa mais feliz do mundo. 💍"
+  },
+  "extras": {
+    "mensagemSecreta": "Você achou o segredo! Eu te amo mais do que consigo escrever aqui. 💗",
+    "fraseFinal": "Essa é só a primeira página."
+  }
+}
