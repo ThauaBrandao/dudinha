@@ -362,3 +362,24 @@ html.lenis body {
     display: none !important;
   }
 }
+
+/* ---------- Sumário (bottom sheet com <dialog>) ---------- */
+.sheet {
+  translate: 0 100%;
+  opacity: 0;
+  transition:
+    translate 0.4s var(--ease-out-soft),
+    opacity 0.3s var(--ease-out-soft),
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+}
+.sheet[open] {
+  translate: 0 0;
+  opacity: 1;
+}
+@starting-style {
+  .sheet[open] {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}

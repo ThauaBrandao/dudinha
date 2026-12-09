@@ -11,6 +11,7 @@ import { PolaroidGallery } from "@/components/sections/polaroid-gallery";
 import { ReasonsDeck } from "@/components/sections/reasons-deck";
 import { LoveLetter } from "@/components/sections/love-letter";
 import { Finale } from "@/components/sections/finale";
+import { Navegacao } from "@/components/nav/navegacao";
 import { SmoothScroll } from "@/components/effects/smooth-scroll";
 
 export default function Home() {
@@ -61,6 +62,7 @@ export default function Home() {
             ele={c.casal.ele}
           />
         </main>
+        <Navegacao ids={ativas} />
         <MusicPlayer />
       </AudioProvider>
     </ExperienceProvider>

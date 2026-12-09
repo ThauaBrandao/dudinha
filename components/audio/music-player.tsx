@@ -68,7 +68,7 @@ export function MusicPlayer() {
   return (
     <div
       ref={raiz}
-      className="fixed right-4 z-40 flex flex-col items-end gap-3 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] md:right-6 md:bottom-6"
+      className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 flex flex-col items-end gap-3 md:right-6 md:bottom-6"
     >
       <AnimatePresence>
         {painel ? (

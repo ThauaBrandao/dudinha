@@ -30,7 +30,7 @@ export function Section({
       id={id}
       aria-labelledby={tituloId}
       data-secao={id}
-      className={cn("section-pad relative scroll-mt-4", className)}
+      className={cn("section-pad relative scroll-mt-4 overflow-x-clip", className)}
     >
       <div className="container-page">
         <Reveal
