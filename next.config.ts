@@ -7,11 +7,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  images: {
-    formats: ["image/avif", "image/webp"],
-    deviceSizes: [360, 414, 640, 828, 1080, 1280, 1920],
-    imageSizes: [64, 128, 256, 384],
-  },
+  // Sem config de `images`: as fotos são servidas como o `npm run fotos` gera (ver components/ui/photo.tsx).
   async headers() {
     return [
       {

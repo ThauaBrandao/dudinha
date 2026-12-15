@@ -18,6 +18,10 @@ type Props = {
 /**
  * Foto otimizada com blur, ou um placeholder delicado quando ainda não há foto.
  * Nunca usa foto de banco de imagens.
+ *
+ * `unoptimized`: o `npm run fotos` já gera o WebP final (sem EXIF, máx. 1920 px). O otimizador
+ * do next/image recomprimia em AVIF de qualidade efetiva ~47, a terceira perda depois do
+ * WhatsApp e do script, e borrava cabelo e pele. Por isso `sizes` não gera srcset.
  */
 export function Photo({ foto, alt, sizes, className, fill, priority, proporcao = 4 / 5 }: Props) {
   if (!foto) {
@@ -43,6 +47,7 @@ export function Photo({ foto, alt, sizes, className, fill, priority, proporcao =
         src={foto.src}
         alt={alt}
         fill
+        unoptimized
         sizes={sizes}
         priority={priority}
         placeholder="blur"
@@ -58,6 +63,7 @@ export function Photo({ foto, alt, sizes, className, fill, priority, proporcao =
       alt={alt}
       width={foto.width}
       height={foto.height}
+      unoptimized
       sizes={sizes}
       priority={priority}
       placeholder="blur"

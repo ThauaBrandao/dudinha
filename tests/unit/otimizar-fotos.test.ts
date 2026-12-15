@@ -11,7 +11,38 @@ async function jpegComGps(largura: number, altura: number) {
     .toBuffer();
 }
 
+/** Textura parecida com foto (ruído suavizado), com semente fixa: é onde a compressão aparece. */
+async function texturaDeFoto(largura: number, altura: number) {
+  const px = Buffer.alloc(largura * altura * 3);
+  let s = 42;
+  for (let i = 0; i < px.length; i++) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    px[i] = s >>> 24;
+  }
+  return sharp(px, { raw: { width: largura, height: altura, channels: 3 } })
+    .blur(1.5)
+    .png()
+    .toBuffer();
+}
+
+/** PSNR em luminância (dB): quanto maior, mais fiel ao original. */
+async function psnr(original: Buffer, comprimida: Buffer, largura: number, altura: number) {
+  const cinza = (b: Buffer) =>
+    sharp(b).resize(largura, altura, { fit: "fill" }).greyscale().raw().toBuffer();
+  const [a, b] = await Promise.all([cinza(original), cinza(comprimida)]);
+  let soma = 0;
+  for (let i = 0; i < a.length; i++) soma += (a[i]! - b[i]!) ** 2;
+  return 10 * Math.log10((255 * 255) / (soma / a.length));
+}
+
 describe("otimizarFoto", () => {
+  it("preserva os detalhes da foto (a qualidade 80 deixava a textura borrada)", async () => {
+    const entrada = await texturaDeFoto(800, 600);
+    const saida = await otimizarFoto(entrada);
+    // Nesta textura: q80 ≈ 38,3 dB, q85 ≈ 39,9 dB, q90 ≈ 41,7 dB.
+    expect(await psnr(entrada, saida.buffer, 800, 600)).toBeGreaterThanOrEqual(41);
+  });
+
   it("remove EXIF (incluindo GPS) do arquivo final", async () => {
     const entrada = await jpegComGps(800, 600);
     expect((await sharp(entrada).metadata()).exif).toBeDefined();

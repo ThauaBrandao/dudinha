@@ -1,7 +1,9 @@
 import sharp from "sharp";
 
 export const LADO_MAXIMO = 1920;
-export const QUALIDADE = 80;
+// As fotos chegam já comprimidas (JPEG do WhatsApp) e este WebP é servido como está
+// (ver components/ui/photo.tsx). Abaixo de ~90 a recompressão borra cabelo e pele.
+export const QUALIDADE = 90;
 
 export type FotoOtimizada = {
   buffer: Buffer;
@@ -11,7 +13,7 @@ export type FotoOtimizada = {
 };
 
 /**
- * Converte para WebP (máx. 1920 px no maior lado, qualidade 80),
+ * Converte para WebP (máx. 1920 px no maior lado, qualidade 90),
  * aplica a rotação do EXIF e descarta TODOS os metadados (EXIF/GPS/ICC).
  */
 export async function otimizarFoto(entrada: Buffer): Promise<FotoOtimizada> {
