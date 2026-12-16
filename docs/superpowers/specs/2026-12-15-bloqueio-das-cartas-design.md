@@ -2,6 +2,10 @@
 
 Complementa o [design do Capítulo de Natal](2026-12-14-capitulo-de-natal-design.md).
 
+> **Mudança de 16/12/2026 (pedido do Thauã):** as cartas começam **liberadas**. A primeira abre na hora, sem esperar o Natal. Quando ela abre uma carta, todas as outras trancam até **o dia dela + 7**. Daí em diante continua uma por semana.
+>
+> O `inicio` saiu do bloco: hoje ele é só `"bloqueio": { "intervaloDias": 7 }`, e a regra virou `D = dia da última carta aberta + intervaloDias`, sem trava enquanto nenhuma carta foi aberta. O que está abaixo sobre `inicio`, a primeira carta em 25/12 e o teste com `inicio` no passado é o desenho original e não vale mais.
+
 ## Intenção
 
 As cartas "abra quando terminar" não podem ser abertas antes de ela ler os livros. Hoje a pergunta "Você terminou…?" só evita um toque sem querer. Ela não segura a curiosidade.

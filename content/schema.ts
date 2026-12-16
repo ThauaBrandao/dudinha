@@ -251,10 +251,9 @@ const estante = z
         frase: z.string().default("Esse presente tem mais uma parte."),
       })
       .prefault({}),
-    /** Uma carta nova por intervalo: a espera conta do início ou da última carta aberta. */
+    /** Uma carta nova por intervalo: a primeira abre na hora; a espera conta da última carta aberta. */
     bloqueio: z
       .object({
-        inicio: data,
         intervaloDias: z
           .number()
           .int("intervaloDias entre 1 e 60")

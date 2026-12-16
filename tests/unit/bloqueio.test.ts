@@ -4,12 +4,11 @@ import {
   diasEntre,
   linhaDaTrava,
   normalizarDia,
-  primeiraAbertura,
   somarDias,
   travaDasCartas,
 } from "@/lib/bloqueio";
 
-const b = { inicio: "2026-12-18", intervaloDias: 7 };
+const b = { intervaloDias: 7 };
 
 describe("diaSP", () => {
   it("usa o dia do relógio de São Paulo, não o de UTC", () => {
@@ -42,30 +41,24 @@ describe("travaDasCartas", () => {
     expect(travaDasCartas(undefined, null, "2026-12-20")).toBeNull();
   });
 
-  it("antes da primeira abertura, trava até início + intervalo", () => {
-    expect(travaDasCartas(b, null, "2026-12-20")).toEqual({ abreEm: "2026-12-25", dias: 5 });
+  it("antes de abrir qualquer carta, nada trava", () => {
+    expect(travaDasCartas(b, null, "2026-12-16")).toBeNull();
+  });
+
+  it("ao abrir a primeira, tranca as outras até ela + intervalo", () => {
+    expect(travaDasCartas(b, "2026-12-18", "2026-12-18")).toEqual({ abreEm: "2026-12-25", dias: 7 });
   });
 
   it("no dia de abrir, destrava", () => {
-    expect(travaDasCartas(b, null, "2026-12-25")).toBeNull();
+    expect(travaDasCartas(b, "2026-12-18", "2026-12-25")).toBeNull();
   });
 
-  it("depois de abrir uma carta, conta a partir dela", () => {
+  it("depois de abrir outra carta, conta a partir dela", () => {
     expect(travaDasCartas(b, "2026-12-25", "2026-12-31")).toEqual({ abreEm: "2027-01-01", dias: 1 });
-  });
-
-  it("carta aberta antes do início (teste do Thauã) não adianta nada", () => {
-    expect(travaDasCartas(b, "2026-12-10", "2026-12-20")).toEqual({ abreEm: "2026-12-25", dias: 5 });
   });
 
   it("relógio adiantado e depois voltado: trava até a última + intervalo", () => {
     expect(travaDasCartas(b, "2027-03-01", "2027-01-10")).toEqual({ abreEm: "2027-03-08", dias: 57 });
-  });
-});
-
-describe("primeiraAbertura", () => {
-  it("é o início + intervalo", () => {
-    expect(primeiraAbertura(b)).toBe("2026-12-25");
   });
 });
 

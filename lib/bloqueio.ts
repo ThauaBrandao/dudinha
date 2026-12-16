@@ -1,5 +1,6 @@
 /**
  * Bloqueio das cartas "abra quando terminar": no máximo uma carta nova por intervalo.
+ * A primeira abre na hora; cada carta aberta tranca as outras até o dia dela + intervaloDias.
  * Tudo em dias de calendário (AAAA-MM-DD) no relógio de São Paulo, como o contador.
  */
 import type { Bloqueio } from "@/content/schema";
@@ -46,16 +47,13 @@ export function normalizarDia(bruto: unknown): string | null {
   return somarDias(bruto, 0) === bruto ? bruto : null;
 }
 
-/** Dia em que a primeira carta destrava. */
-export function primeiraAbertura(b: Bloqueio): string {
-  return somarDias(b.inicio, b.intervaloDias);
-}
-
-/** A trava das cartas ainda não abertas, ou null se uma carta nova já pode abrir (ou se não há bloqueio). */
+/**
+ * A trava das cartas ainda não abertas, ou null se uma carta nova já pode abrir
+ * (sem bloqueio, ou nenhuma carta aberta ainda, ou o intervalo já passou).
+ */
 export function travaDasCartas(b: Bloqueio | undefined, ultimaCarta: string | null, hoje: string): Trava | null {
-  if (!b) return null;
-  const base = ultimaCarta && ultimaCarta > b.inicio ? ultimaCarta : b.inicio;
-  const abreEm = somarDias(base, b.intervaloDias);
+  if (!b || !ultimaCarta) return null;
+  const abreEm = somarDias(ultimaCarta, b.intervaloDias);
   if (hoje >= abreEm) return null;
   return { abreEm, dias: Math.round((paraUTC(abreEm) - paraUTC(hoje)) / DIA_MS) };
 }

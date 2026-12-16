@@ -18,9 +18,7 @@ import { Navegacao } from "@/components/nav/navegacao";
 import { SmoothScroll } from "@/components/effects/smooth-scroll";
 import { DepoisDeAbrir } from "@/components/depois-de-abrir";
 import { livrosDaEstante, textosDeExemplo } from "@/lib/estante";
-import { primeiraAbertura } from "@/lib/bloqueio";
 import { logDosVales } from "@/lib/vales";
-import { formatarDataLonga } from "@/lib/datas";
 import { frauncesItalico, greatVibes } from "@/app/fonts";
 
 export default function Home() {
@@ -41,7 +39,7 @@ export default function Home() {
   const livros = c.estante ? livrosDaEstante(c.estante) : [];
   const exemplos = c.estante ? textosDeExemplo(c.estante) : [];
   if (c.estante?.bloqueio) {
-    console.info(`Cartas: a primeira abre em ${formatarDataLonga(primeiraAbertura(c.estante.bloqueio))}.`);
+    console.info(`Cartas: a primeira abre na hora; depois, uma a cada ${c.estante.bloqueio.intervaloDias} dias.`);
   }
   if (c.vales) console.info(logDosVales(c.vales));
   if (exemplos.length > 0) {

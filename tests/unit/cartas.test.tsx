@@ -180,8 +180,14 @@ describe("CapituloNatal: cartas", () => {
   });
 
   describe("bloqueio", () => {
-    const b = { inicio: "2026-12-18", intervaloDias: 7 };
+    const b = { intervaloDias: 7 };
     const CHAVE_DIA = "nh:estante:ultimaCarta";
+
+    /** Ela abriu a carta da Coroa da Meia-Noite em `dia`. */
+    function abriuCoroaEm(dia: string) {
+      localStorage.setItem(CHAVE, '["coroa-da-meia-noite"]');
+      localStorage.setItem(CHAVE_DIA, JSON.stringify(dia));
+    }
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["Date"] });
@@ -189,15 +195,27 @@ describe("CapituloNatal: cartas", () => {
     });
     afterEach(() => vi.useRealTimers());
 
-    it("mostra quando a próxima carta abre", () => {
+    it("antes da primeira carta, todas estão liberadas", () => {
       renderizar({ bloqueio: b });
-      expect(screen.getByText("A próxima carta abre em 25 de dezembro (daqui a 5 dias).")).toBeInTheDocument();
-      expect(envelopeTrancado("Coroa da Meia-Noite", "25 de dezembro")).toBeInTheDocument();
+      expect(screen.queryByText(/A próxima carta abre/)).toBeNull();
+      expect(screen.queryAllByRole("button", { name: /trancada até/ })).toHaveLength(0);
+      expect(envelope("Quarta Asa", "lacrada")).toBeInTheDocument();
+    });
+
+    it("abre a primeira na hora e tranca as outras por uma semana", () => {
+      vi.setSystemTime(new Date("2026-12-18T21:00:00-03:00"));
+      renderizar({ bloqueio: b });
+      terminar("Coroa da Meia-Noite");
+      expect(localStorage.getItem(CHAVE_DIA)).toBe('"2026-12-18"');
+      act(() => dialogoAberto()!.close());
+      expect(screen.getByText("A próxima carta abre em 25 de dezembro (daqui a 7 dias).")).toBeInTheDocument();
+      expect(envelopeTrancado("Quarta Asa", "25 de dezembro")).toBeInTheDocument();
     });
 
     it("carta trancada mostra o aviso, sem 'Terminei!'", () => {
+      abriuCoroaEm("2026-12-18");
       renderizar({ bloqueio: b });
-      fireEvent.click(envelopeTrancado("Coroa da Meia-Noite", "25 de dezembro"));
+      fireEvent.click(envelopeTrancado("Quarta Asa", "25 de dezembro"));
       const dialogo = within(dialogoAberto()!);
       expect(dialogo.getByRole("heading", { name: "Ei, curiosa!" })).toBeInTheDocument();
       expect(
@@ -206,22 +224,18 @@ describe("CapituloNatal: cartas", () => {
       expect(dialogo.queryByRole("button", { name: "Terminei!" })).toBeNull();
       fireEvent.click(dialogo.getByRole("button", { name: "Tá bom" }));
       expect(dialogoAberto()).toBeNull();
-      expect(localStorage.getItem(CHAVE)).toBeNull();
+      expect(salvos()).toEqual(["coroa-da-meia-noite"]);
     });
 
-    it("no dia de abrir, abre uma e tranca as outras por uma semana", () => {
-      vi.setSystemTime(new Date("2026-12-25T00:00:30-03:00"));
+    it("uma semana depois, a próxima destrava", () => {
+      abriuCoroaEm("2026-12-13");
       renderizar({ bloqueio: b });
       expect(screen.queryByText(/A próxima carta abre/)).toBeNull();
-      terminar("Coroa da Meia-Noite");
-      expect(localStorage.getItem(CHAVE_DIA)).toBe('"2026-12-25"');
-      act(() => dialogoAberto()!.close());
-      expect(envelopeTrancado("Quarta Asa", "1º de janeiro")).toBeInTheDocument();
+      expect(envelope("Quarta Asa", "lacrada")).toBeInTheDocument();
     });
 
     it("carta já aberta continua abrindo com a trava ativa", () => {
-      localStorage.setItem(CHAVE, '["coroa-da-meia-noite"]');
-      localStorage.setItem(CHAVE_DIA, '"2026-12-19"');
+      abriuCoroaEm("2026-12-19");
       renderizar({ bloqueio: b });
       fireEvent.click(envelope("Coroa da Meia-Noite", "aberta"));
       expect(within(dialogoAberto()!).getByText("Carta do livro 3.")).toBeInTheDocument();
@@ -235,9 +249,10 @@ describe("CapituloNatal: cartas", () => {
       expect(screen.queryByText(/A próxima carta abre/)).toBeNull();
     });
 
-    it("'Ver a carta deste livro' com a trava ativa leva ao aviso", () => {
+  it("'Ver a carta deste livro' com a trava ativa leva ao aviso", () => {
+      abriuCoroaEm("2026-12-18");
       renderizar({ bloqueio: b });
-      fireEvent.click(screen.getByRole("button", { name: "Coroa da Meia-Noite. Tirar da estante" }));
+      fireEvent.click(screen.getByRole("button", { name: "Quarta Asa. Tirar da estante" }));
       fireEvent.click(within(dialogoAberto()!).getByRole("button", { name: "Ver a carta deste livro" }));
       expect(within(dialogoAberto()!).getByRole("heading", { name: "Ei, curiosa!" })).toBeInTheDocument();
     });

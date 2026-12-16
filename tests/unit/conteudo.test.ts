@@ -255,28 +255,20 @@ describe("estante", () => {
 
   it("bloqueio usa 7 dias por padrão", () => {
     const raw = comEstante();
-    raw.estante.bloqueio = { inicio: "2026-12-18" };
-    expect(carregarConteudo(raw).estante!.bloqueio).toEqual({ inicio: "2026-12-18", intervaloDias: 7 });
-  });
-
-  it("rejeita início do bloqueio fora do formato", () => {
-    const raw = comEstante();
-    raw.estante.bloqueio = { inicio: "18/12/2026" };
-    const msg = erroDe(raw).message;
-    expect(msg).toContain("estante.bloqueio.inicio");
-    expect(msg).toContain("use o formato AAAA-MM-DD");
+    raw.estante.bloqueio = {};
+    expect(carregarConteudo(raw).estante!.bloqueio).toEqual({ intervaloDias: 7 });
   });
 
   it("rejeita intervalo do bloqueio fora de 1 a 60", () => {
     for (const intervaloDias of [0, 61]) {
       const raw = comEstante();
-      raw.estante.bloqueio = { inicio: "2026-12-18", intervaloDias };
+      raw.estante.bloqueio = { intervaloDias };
       expect(erroDe(raw).message).toContain("intervaloDias entre 1 e 60");
     }
   });
 
-  it("o conteudo.json tranca as cartas a partir de 18/12", () => {
-    expect(carregarConteudo(exemplo).estante!.bloqueio).toEqual({ inicio: "2026-12-18", intervaloDias: 7 });
+  it("o conteudo.json deixa as cartas liberadas e tranca uma por semana", () => {
+    expect(carregarConteudo(exemplo).estante!.bloqueio).toEqual({ intervaloDias: 7 });
   });
 
   it("o conteudo.json traz o box e a Quarta Asa", () => {
