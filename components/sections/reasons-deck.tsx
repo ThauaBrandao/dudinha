@@ -13,7 +13,12 @@ import { vibrar } from "@/lib/haptics";
 import { EASE_OUT_SOFT, SPRING_SUAVE } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
-type Props = { motivos: string[]; numero: number };
+/** `picante`: a carta sai vermelha (verso e frente). */
+type Motivo = { texto: string; picante?: boolean };
+type Props = { motivos: Motivo[]; numero: number };
+
+const FUNDO_PICANTE =
+  "radial-gradient(120% 80% at 15% 0%, #e5383b 0%, transparent 55%), linear-gradient(160deg, #c1121f 0%, #8f0a14 100%)";
 
 const VOO: Variants = {
   saida: (d: number) => ({
@@ -26,12 +31,22 @@ const VOO: Variants = {
 
 const CARTA = "w-[min(19rem,80vw)] aspect-[3/4]";
 
-function Verso({ n, escondido }: { n: number; escondido: boolean }) {
+function Verso({ n, escondido, picante }: { n: number; escondido: boolean; picante: boolean }) {
   return (
     <div
       aria-hidden={escondido || undefined}
-      className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-brand-wine-800 p-4 text-brand-gold-400 shadow-lift">
-      <div className="absolute inset-3 rounded-[16px] border border-brand-gold-400/50" />
+      className={cn(
+        "shadow-lift absolute inset-0 flex flex-col items-center justify-center rounded-lg p-4 backface-hidden",
+        picante ? "text-brand-cream-100" : "bg-brand-wine-800 text-brand-gold-400",
+      )}
+      style={picante ? { backgroundImage: FUNDO_PICANTE } : undefined}
+    >
+      <div
+        className={cn(
+          "absolute inset-3 rounded-[16px] border",
+          picante ? "border-brand-cream-100/40" : "border-brand-gold-400/50",
+        )}
+      />
       <div
         className="absolute inset-6 rounded-[12px] opacity-[0.12]"
         style={{
@@ -39,35 +54,68 @@ function Verso({ n, escondido }: { n: number; escondido: boolean }) {
           backgroundSize: "14px 14px",
         }}
       />
-      <HeartIcon className="relative size-16 text-brand-rose-500" />
-      <p className="relative mt-4 font-hand text-3xl">Motivo nº {n}</p>
-      <p className="relative mt-1 text-xs tracking-[0.2em] text-brand-cream-100/75 uppercase">toque para virar</p>
+      <HeartIcon
+        className={cn("relative size-16", picante ? "text-brand-cream-100" : "text-brand-rose-500")}
+      />
+      <p className="font-hand relative mt-4 text-3xl">Motivo nº {n}</p>
+      <p className="text-brand-cream-100/75 relative mt-1 text-xs tracking-[0.2em] uppercase">
+        toque para virar
+      </p>
     </div>
   );
 }
 
-function Frente({ texto, n, total, escondido }: { texto: string; n: number; total: number; escondido: boolean }) {
+function Frente({
+  texto,
+  n,
+  total,
+  escondido,
+  picante,
+}: {
+  texto: string;
+  n: number;
+  total: number;
+  escondido: boolean;
+  picante: boolean;
+}) {
   const longo = texto.length > 70;
   return (
     <div
       aria-hidden={escondido || undefined}
-      className="backface-hidden paper-texture absolute inset-0 flex flex-col rounded-lg p-6 text-brand-ink-900 shadow-lift"
-      style={{ transform: "rotateY(180deg)" }}
+      className={cn(
+        "shadow-lift absolute inset-0 flex flex-col rounded-lg p-6 backface-hidden",
+        picante ? "text-brand-cream-100" : "paper-texture text-brand-ink-900",
+      )}
+      style={{
+        transform: "rotateY(180deg)",
+        ...(picante ? { backgroundImage: FUNDO_PICANTE } : {}),
+      }}
     >
-      <p className="text-eyebrow font-medium text-[#8a6420] uppercase">
+      <p
+        className={cn(
+          "text-eyebrow font-medium uppercase",
+          picante ? "text-brand-cream-100/80" : "text-[#8a6420]",
+        )}
+      >
         Motivo {n} de {total}
       </p>
       <div className="flex flex-1 items-center">
         <p
           className={cn(
-            "font-display leading-snug text-brand-wine-800",
+            "font-display leading-snug",
+            picante ? "text-brand-cream-100" : "text-brand-wine-800",
             longo ? "text-xl" : "text-[1.6rem]",
           )}
         >
           {texto}
         </p>
       </div>
-      <HeartIcon className="size-6 self-end text-brand-rose-500" />
+      <HeartIcon
+        className={cn(
+          "size-6 self-end",
+          picante ? "text-brand-cream-100/90" : "text-brand-rose-500",
+        )}
+      />
       <span className="sr-only">Toque para ver o próximo.</span>
     </div>
   );
@@ -77,12 +125,13 @@ type CartaProps = {
   indice: number;
   total: number;
   texto: string;
+  picante: boolean;
   virada: boolean;
   direcao: number;
   avancar: (dir: number) => void;
 };
 
-function CartaMotivo({ indice, total, texto, virada, direcao, avancar }: CartaProps) {
+function CartaMotivo({ indice, total, texto, picante, virada, direcao, avancar }: CartaProps) {
   const { x, arrastou, handlers } = useArrastar({
     eixo: "x",
     aoSoltar: ({ dx, vx }) => {
@@ -116,8 +165,8 @@ function CartaMotivo({ indice, total, texto, virada, direcao, avancar }: CartaPr
         transition={SPRING_SUAVE}
       >
         {/* Sem aria-label: o nome do botão é o texto da face que está à mostra. */}
-        <Verso n={indice + 1} escondido={virada} />
-        <Frente texto={texto} n={indice + 1} total={total} escondido={!virada} />
+        <Verso n={indice + 1} escondido={virada} picante={picante} />
+        <Frente texto={texto} n={indice + 1} total={total} escondido={!virada} picante={picante} />
       </m.div>
     </m.button>
   );
@@ -128,14 +177,20 @@ export function ReasonsDeck({ motivos, numero }: Props) {
   const [direcao, setDirecao] = useState(1);
   const comemorou = useRef(false);
   const fimRef = useRef<HTMLDivElement>(null);
-  const atual = motivos[s.indice] ?? "";
+  const atual = motivos[s.indice];
+  const textoAtual = atual?.texto ?? "";
 
   useEffect(() => {
     if (s.fim && !comemorou.current) {
       comemorou.current = true;
       const r = fimRef.current?.getBoundingClientRect();
       void explosaoDeCoracoes(
-        r ? { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight } : undefined,
+        r
+          ? {
+              x: (r.left + r.width / 2) / window.innerWidth,
+              y: (r.top + r.height / 2) / window.innerHeight,
+            }
+          : undefined,
       );
       vibrar([20, 40, 20, 40, 60]);
     }
@@ -151,7 +206,12 @@ export function ReasonsDeck({ motivos, numero }: Props) {
   const restantes = Math.max(0, s.total - s.indice - 1);
 
   return (
-    <Section id="motivos" numero={numero} titulo="Motivos pelos quais eu te amo" subtitulo="um de cada vez">
+    <Section
+      id="motivos"
+      numero={numero}
+      titulo="Motivos pelos quais eu te amo"
+      subtitulo="e coisas que eu amo em você"
+    >
       <div className="flex flex-col items-center">
         <div className={cn("perspective relative", CARTA)}>
           {/* Cartas que esperam embaixo */}
@@ -160,8 +220,10 @@ export function ReasonsDeck({ motivos, numero }: Props) {
                 <div
                   key={`pilha-${k}`}
                   aria-hidden
-                  className="absolute inset-0 rounded-lg bg-brand-wine-800 shadow-soft ring-1 ring-brand-gold-400/30"
-                  style={{ transform: `translateY(${(k + 1) * 8}px) rotate(${k === 0 ? 3 : -3}deg) scale(${1 - (k + 1) * 0.03})` }}
+                  className="bg-brand-wine-800 shadow-soft ring-brand-gold-400/30 absolute inset-0 rounded-lg ring-1"
+                  style={{
+                    transform: `translateY(${(k + 1) * 8}px) rotate(${k === 0 ? 3 : -3}deg) scale(${1 - (k + 1) * 0.03})`,
+                  }}
                 />
               ))
             : null}
@@ -172,7 +234,8 @@ export function ReasonsDeck({ motivos, numero }: Props) {
                 key={s.indice}
                 indice={s.indice}
                 total={s.total}
-                texto={atual}
+                texto={textoAtual}
+                picante={Boolean(atual?.picante)}
                 virada={s.virada}
                 direcao={direcao}
                 avancar={avancar}
@@ -184,10 +247,10 @@ export function ReasonsDeck({ motivos, numero }: Props) {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={SPRING_SUAVE}
-                className="paper-texture absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg p-6 text-center text-brand-ink-900 shadow-lift"
+                className="paper-texture text-brand-ink-900 shadow-lift absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg p-6 text-center"
               >
-                <HeartIcon className="size-12 text-brand-rose-500 motion-safe:animate-pulse-soft" />
-                <p className="font-display text-2xl leading-snug text-brand-wine-800">
+                <HeartIcon className="text-brand-rose-500 motion-safe:animate-pulse-soft size-12" />
+                <p className="font-display text-brand-wine-800 text-2xl leading-snug">
                   E ainda faltam infinitos motivos <span aria-hidden>♾️</span>
                 </p>
                 <p className="font-hand text-2xl text-[#8a6420]">{s.total} de ∞</p>
@@ -203,11 +266,11 @@ export function ReasonsDeck({ motivos, numero }: Props) {
             </Button>
           ) : (
             <>
-              <p className="tabular font-hand text-2xl text-muted">
+              <p className="tabular font-hand text-muted text-2xl">
                 Motivo {s.indice + 1} de {s.total}
               </p>
-              <p className="sr-only">{s.virada ? atual : ""}</p>
-              <p className="text-sm text-muted">
+              <p className="sr-only">{s.virada ? textoAtual : ""}</p>
+              <p className="text-muted text-sm">
                 {s.virada ? "Toque ou deslize para o próximo" : "Toque ou deslize para virar"}
               </p>
             </>

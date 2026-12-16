@@ -1,5 +1,5 @@
 import {
-  BookHeart, Camera, CircleHelp, Gem, Heart, Mail, MapPinned, MoonStar, Sparkles, Star, Ticket,
+  BookHeart, Camera, CircleHelp, Gem, Gift, Heart, Mail, MapPinned, MoonStar, Sparkles, Star, Ticket,
   type LucideIcon,
 } from "lucide-react";
 import type { SecaoId } from "@/content/secoes";
@@ -11,9 +11,10 @@ export const ICONES: Record<SecaoId, LucideIcon> = {
   motivos: Sparkles,
   lugares: MapPinned,
   quiz: CircleHelp,
-  cupons: Ticket,
   sonhos: Star,
   carta: Mail,
+  estante: Gift,
+  vales: Ticket,
   pedido: Gem,
   fim: MoonStar,
 };

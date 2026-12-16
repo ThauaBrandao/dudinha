@@ -11,10 +11,17 @@ import { Timeline } from "@/components/sections/timeline";
 import { PolaroidGallery } from "@/components/sections/polaroid-gallery";
 import { ReasonsDeck } from "@/components/sections/reasons-deck";
 import { LoveLetter } from "@/components/sections/love-letter";
+import { CapituloNatal } from "@/components/sections/estante/capitulo-natal";
+import { CapituloVales } from "@/components/sections/vales/capitulo-vales";
 import { Finale } from "@/components/sections/finale";
 import { Navegacao } from "@/components/nav/navegacao";
 import { SmoothScroll } from "@/components/effects/smooth-scroll";
 import { DepoisDeAbrir } from "@/components/depois-de-abrir";
+import { livrosDaEstante, textosDeExemplo } from "@/lib/estante";
+import { primeiraAbertura } from "@/lib/bloqueio";
+import { logDosVales } from "@/lib/vales";
+import { formatarDataLonga } from "@/lib/datas";
+import { frauncesItalico, greatVibes } from "@/app/fonts";
 
 export default function Home() {
   const c = conteudo;
@@ -26,7 +33,19 @@ export default function Home() {
   // Música configurada mas arquivo ainda não colocado em public/: sem player (e sem 404).
   const musica = c.musica && existeEmPublic(c.musica.arquivo) ? c.musica : null;
   if (c.musica && !musica) {
-    console.warn(`⚠ Música não encontrada: public${c.musica.arquivo.startsWith("/") ? "" : "/"}${c.musica.arquivo} — o player fica escondido até o arquivo existir.`);
+    console.warn(
+      `⚠ Música não encontrada: public${c.musica.arquivo.startsWith("/") ? "" : "/"}${c.musica.arquivo} — o player fica escondido até o arquivo existir.`,
+    );
+  }
+
+  const livros = c.estante ? livrosDaEstante(c.estante) : [];
+  const exemplos = c.estante ? textosDeExemplo(c.estante) : [];
+  if (c.estante?.bloqueio) {
+    console.info(`Cartas: a primeira abre em ${formatarDataLonga(primeiraAbertura(c.estante.bloqueio))}.`);
+  }
+  if (c.vales) console.info(logDosVales(c.vales));
+  if (exemplos.length > 0) {
+    console.warn("⚠ Textos de exemplo na estante (troque antes de publicar): " + exemplos.join(", "));
   }
 
   return (
@@ -37,7 +56,7 @@ export default function Home() {
         <main id="conteudo">
           {/* Só a capa vem pronta do servidor; o resto monta quando o presente abre (ver DepoisDeAbrir). */}
           <HeroCounter
-            ela={c.casal.ela}
+            ela={c.casal.nomeNaCapa ?? c.casal.ela}
             ele={c.casal.ele}
             inicio={c.casal.inicioNamoro}
             foto={foto(c.casal.fotoCapa)}
@@ -55,7 +74,12 @@ export default function Home() {
             <DepoisDeAbrir ordem={1}>
               <PolaroidGallery
                 numero={numero("memorias")}
-                memorias={c.galeria.map((g) => ({ legenda: g.legenda, data: g.data, foto: foto(g.foto) }))}
+                memorias={c.galeria.map((g) => ({
+                  legenda: g.legenda,
+                  texto: g.texto,
+                  data: g.data,
+                  foto: foto(g.foto),
+                }))}
               />
             </DepoisDeAbrir>
           ) : null}
@@ -75,11 +99,41 @@ export default function Home() {
               />
             </DepoisDeAbrir>
           ) : null}
-          <DepoisDeAbrir ordem={4}>
+          {tem("estante") && c.estante ? (
+            <DepoisDeAbrir ordem={4}>
+              <CapituloNatal
+                numero={numero("estante")}
+                titulo={c.estante.titulo}
+                subtitulo={c.estante.subtitulo}
+                livros={livros}
+                vazios={c.estante.vazios}
+                ele={c.casal.ele}
+                whatsapp={c.casal.whatsapp}
+                bloqueio={c.estante.bloqueio}
+              />
+            </DepoisDeAbrir>
+          ) : null}
+          {tem("vales") && c.vales ? (
+            <DepoisDeAbrir ordem={5}>
+              <CapituloVales numero={numero("vales")} vales={c.vales} whatsapp={c.casal.whatsapp} />
+            </DepoisDeAbrir>
+          ) : null}
+          <DepoisDeAbrir ordem={6}>
             <Finale
               frase={c.extras.fraseFinal ?? "Essa é só a primeira página."}
               apelido={c.casal.apelidoDela}
               ele={c.casal.ele}
+              ceu={
+                c.extras.fraseNoCeu
+                  ? {
+                      frase: c.extras.fraseNoCeu,
+                      fontes: {
+                        caligrafia: greatVibes.style.fontFamily,
+                        italico: frauncesItalico.style.fontFamily,
+                      },
+                    }
+                  : undefined
+              }
             />
           </DepoisDeAbrir>
         </main>

@@ -6,6 +6,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Photo } from "@/components/ui/photo";
+import { HeartIcon } from "@/components/ui/heart-icon";
 import { LightboxSobDemanda, type SlideFoto } from "@/components/ui/lightbox-sob-demanda";
 import { rotacaoPolaroid } from "@/lib/aleatorio";
 import { useArrastar } from "@/lib/use-arrastar";
@@ -14,7 +15,13 @@ import { EASE_OUT_SOFT, SPRING_SUAVE } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import type { FotoInfo } from "@/lib/fotos";
 
-export type MemoriaComFoto = { legenda: string; data?: string; foto: FotoInfo | null };
+/** Sem foto, a memória vira um bilhete: o `texto` (ou a legenda) escrito à mão no lugar da imagem. */
+export type MemoriaComFoto = {
+  legenda: string;
+  texto?: string;
+  data?: string;
+  foto: FotoInfo | null;
+};
 type Props = { memorias: MemoriaComFoto[]; numero: number };
 
 const PROPORCOES = [1, 4 / 5, 5 / 4, 1, 5 / 4, 4 / 5];
@@ -24,23 +31,60 @@ function proporcao(mem: MemoriaComFoto, i: number) {
   return Math.min(5 / 4, Math.max(4 / 5, mem.foto.width / mem.foto.height));
 }
 
+/** O que vai escrito no bilhete e o que fica na legenda embaixo (sem repetir a legenda). */
+function textosDoBilhete(mem: MemoriaComFoto) {
+  return mem.texto
+    ? { corpo: mem.texto, legenda: mem.legenda }
+    : { corpo: mem.legenda, legenda: "" };
+}
+
+function Bilhete({ texto }: { texto: string }) {
+  return (
+    <div
+      className="text-brand-ink-900 absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center"
+      style={{
+        backgroundColor: "#fdf9f2",
+        backgroundImage:
+          "radial-gradient(120% 90% at 100% 100%, rgb(249 213 221 / 0.55) 0%, transparent 60%)",
+      }}
+    >
+      <p className="font-hand line-clamp-6 text-[clamp(1.5rem,1.1rem+1.2vw,2rem)] leading-snug text-balance">
+        {texto}
+      </p>
+      <HeartIcon className="text-brand-rose-500/70 w-6" />
+    </div>
+  );
+}
+
 function Polaroid({ mem, i, sizes }: { mem: MemoriaComFoto; i: number; sizes: string }) {
   const alt = mem.legenda || `Memória ${i + 1}`;
+  const bilhete = mem.foto ? null : textosDoBilhete(mem);
+  const legenda = bilhete ? bilhete.legenda : mem.legenda;
   return (
-    <figure className="paper-texture relative rounded-paper p-3 pb-16 shadow-paper">
+    <figure className="paper-texture rounded-paper shadow-paper relative p-3 pb-16">
       <span
         aria-hidden
         className="tape -top-2.5 left-1/2 -translate-x-1/2"
         style={{ rotate: `${rotacaoPolaroid(i + 50) / 1.5}deg` }}
       />
-      <div className="relative w-full overflow-hidden bg-brand-blush-200" style={{ aspectRatio: String(proporcao(mem, i)) }}>
-        <Photo foto={mem.foto} alt={mem.foto ? alt : `${alt} (foto em breve)`} fill sizes={sizes} />
+      <div
+        className={cn(
+          "relative w-full overflow-hidden",
+          bilhete ? "ring-brand-ink-900/5 ring-1" : "bg-brand-blush-200",
+        )}
+        style={{ aspectRatio: String(proporcao(mem, i)) }}
+      >
+        {bilhete ? (
+          <Bilhete texto={bilhete.corpo} />
+        ) : (
+          <Photo foto={mem.foto} alt={alt} fill sizes={sizes} />
+        )}
       </div>
-      <figcaption className="absolute inset-x-3 bottom-2.5 text-center text-brand-ink-900">
-        <span className="block truncate font-hand text-2xl leading-tight">{mem.legenda}</span>
+      <figcaption className="text-brand-ink-900 absolute inset-x-3 bottom-2.5 text-center">
+        <span className="font-hand block truncate text-2xl leading-tight">{legenda}</span>
         {/* Espaço entre legenda e data no texto (os dois são blocos): sem ele, leitores e comandos de voz leem "legenda2 abr". */}{" "}
         {mem.data ? (
-          <time dateTime={mem.data} className="block font-hand text-lg leading-none text-[#8a6420]">
+          <time dateTime={mem.data} className="font-hand block text-lg leading-none text-[#8a6420]">
             {formatarDataCurta(mem.data)}
           </time>
         ) : null}
@@ -54,11 +98,21 @@ function Polaroid({ mem, i, sizes }: { mem: MemoriaComFoto; i: number; sizes: st
  * para quem usa comando de voz conseguir "clicar em" o que está escrito (WCAG 2.5.3).
  */
 function rotuloPolaroid(mem: MemoriaComFoto, i: number) {
-  const visivel = [mem.legenda || `Memória ${i + 1}`, mem.data ? formatarDataCurta(mem.data) : ""].filter(Boolean).join(" ");
-  return mem.foto ? `Ampliar foto: ${visivel}` : visivel;
+  const data = mem.data ? formatarDataCurta(mem.data) : "";
+  if (!mem.foto) {
+    const { corpo, legenda } = textosDoBilhete(mem);
+    return [corpo, legenda, data].filter(Boolean).join(" ");
+  }
+  return `Ampliar foto: ${[mem.legenda || `Memória ${i + 1}`, data].filter(Boolean).join(" ")}`;
 }
 
-function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i: number) => void }) {
+function Carrossel({
+  memorias,
+  abrir,
+}: {
+  memorias: MemoriaComFoto[];
+  abrir: (i: number) => void;
+}) {
   const [viewport, api] = useEmblaCarousel({ align: "center", containScroll: false });
   const [atual, setAtual] = useState(0);
 
@@ -75,7 +129,12 @@ function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i:
   const proxima = useCallback(() => api?.scrollNext(), [api]);
 
   return (
-    <div className="md:hidden" role="region" aria-roledescription="carrossel" aria-label="Memórias em polaroid">
+    <div
+      className="md:hidden"
+      role="region"
+      aria-roledescription="carrossel"
+      aria-label="Memórias em polaroid"
+    >
       <div ref={viewport} className="-mx-5 overflow-hidden px-5 py-6">
         <div className="flex touch-pan-y">
           {memorias.map((mem, i) => (
@@ -89,8 +148,10 @@ function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i:
               <button
                 type="button"
                 onClick={() => (i === atual ? abrir(i) : api?.scrollTo(i))}
-                className="block w-full transition-transform duration-500 ease-out-soft"
-                style={{ transform: `rotate(${rotacaoPolaroid(i)}deg) scale(${i === atual ? 1 : 0.92})` }}
+                className="ease-out-soft block w-full transition-transform duration-500"
+                style={{
+                  transform: `rotate(${rotacaoPolaroid(i)}deg) scale(${i === atual ? 1 : 0.92})`,
+                }}
                 aria-label={rotuloPolaroid(mem, i)}
               >
                 <Polaroid mem={mem} i={i} sizes="78vw" />
@@ -105,11 +166,14 @@ function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i:
           onClick={anterior}
           disabled={atual === 0}
           aria-label="Memória anterior"
-          className="flex size-11 items-center justify-center rounded-full bg-surface text-strong shadow-soft ring-1 ring-line disabled:opacity-40"
+          className="bg-surface text-strong shadow-soft ring-line flex size-11 items-center justify-center rounded-full ring-1 disabled:opacity-40"
         >
           <ChevronLeft className="size-5" />
         </button>
-        <p className="tabular min-w-16 text-center font-hand text-2xl text-muted" aria-live="polite">
+        <p
+          className="tabular font-hand text-muted min-w-16 text-center text-2xl"
+          aria-live="polite"
+        >
           {atual + 1} / {memorias.length}
         </p>
         <button
@@ -117,7 +181,7 @@ function Carrossel({ memorias, abrir }: { memorias: MemoriaComFoto[]; abrir: (i:
           onClick={proxima}
           disabled={atual === memorias.length - 1}
           aria-label="Próxima memória"
-          className="flex size-11 items-center justify-center rounded-full bg-surface text-strong shadow-soft ring-1 ring-line disabled:opacity-40"
+          className="bg-surface text-strong shadow-soft ring-line flex size-11 items-center justify-center rounded-full ring-1 disabled:opacity-40"
         >
           <ChevronRight className="size-5" />
         </button>
@@ -151,7 +215,11 @@ function PolaroidArrastavel({
       initial={{ opacity: 0, y: -70, rotate: r - 12, scale: 1.08 }}
       whileInView={{ opacity: 1, y: 0, rotate: r, scale: 1 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ ...SPRING_SUAVE, delay: (i % 6) * 0.08, opacity: { duration: 0.4, ease: EASE_OUT_SOFT } }}
+      transition={{
+        ...SPRING_SUAVE,
+        delay: (i % 6) * 0.08,
+        opacity: { duration: 0.4, ease: EASE_OUT_SOFT },
+      }}
       whileHover={{ scale: 1.03 }}
     >
       {/* Camada interna arrastável: a externa cuida da entrada, esta só do arraste. */}
@@ -219,9 +287,20 @@ export function PolaroidGallery({ memorias, numero }: Props) {
       subtitulo="pequenos pedaços de nós"
       className={cn("overflow-x-clip")}
     >
-      <p className="mx-auto -mt-6 mb-10 max-w-md text-center text-sm text-muted md:-mt-8">
-        <span className="md:hidden">Deslize para o lado e toque para ampliar.</span>
-        <span className="hidden md:inline">Arraste as fotos pela mesa e clique para ampliar.</span>
+      <p className="text-muted mx-auto -mt-6 mb-10 max-w-md text-center text-sm md:-mt-8">
+        {slides.length > 0 ? (
+          <>
+            <span className="md:hidden">Deslize para o lado e toque na foto para ampliar.</span>
+            <span className="hidden md:inline">
+              Arraste as memórias pela mesa e clique na foto para ampliar.
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="md:hidden">Deslize para o lado.</span>
+            <span className="hidden md:inline">Arraste as memórias pela mesa.</span>
+          </>
+        )}
       </p>
       <Carrossel memorias={memorias} abrir={abrir} />
       <Mesa memorias={memorias} abrir={abrir} />

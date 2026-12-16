@@ -8,14 +8,30 @@ function partes(dataISO: string): [number, number, number] {
   return [a ?? 0, m ?? 1, d ?? 1];
 }
 
-/** "2023-03-12" → "12 de março de 2023" (lê a data como calendário, sem fuso). */
+const SO_ANO = /^\d{4}$/;
+
+/** "2023-03-12" → "12 de março de 2023" (lê a data como calendário, sem fuso); "2027" → "2027". */
 export function formatarDataLonga(dataISO: string): string {
+  if (SO_ANO.test(dataISO)) return dataISO;
   const [a, m, d] = partes(dataISO);
   return `${d === 1 ? "1º" : d} de ${MESES[m - 1]} de ${a}`;
 }
 
-/** "2023-03-12" → "12 mar 2023" */
+/** "2026-12-25" → "25 de dezembro"; "2027-01-01" → "1º de janeiro". */
+export function formatarDiaEMes(dataISO: string): string {
+  const [, m, d] = partes(dataISO);
+  return `${d === 1 ? "1º" : d} de ${MESES[m - 1]}`;
+}
+
+/** O que aparece no lugar da data de um marco: a previsão em texto livre, a data ou "sem data prevista". */
+export function rotuloDoMarco(mc: { data?: string; quando?: string }): string {
+  if (mc.quando) return mc.quando;
+  return mc.data ? formatarDataLonga(mc.data) : "sem data prevista";
+}
+
+/** "2023-03-12" → "12 mar 2023"; "2027" → "2027". */
 export function formatarDataCurta(dataISO: string): string {
+  if (SO_ANO.test(dataISO)) return dataISO;
   const [a, m, d] = partes(dataISO);
   return `${d} ${MESES[m - 1]!.slice(0, 3)} ${a}`;
 }

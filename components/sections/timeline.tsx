@@ -7,17 +7,22 @@ import { Section } from "@/components/ui/section";
 import { Photo } from "@/components/ui/photo";
 import { HeartIcon } from "@/components/ui/heart-icon";
 import { LightboxSobDemanda, type SlideFoto } from "@/components/ui/lightbox-sob-demanda";
-import { formatarDataLonga } from "@/lib/datas";
+import { rotuloDoMarco } from "@/lib/datas";
 import { DUR, EASE_OUT_SOFT } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import type { FotoInfo } from "@/lib/fotos";
 
 export type MarcoComFoto = {
-  data: string;
+  /** AAAA-MM-DD, ou só AAAA; ausente num marco pendente sem previsão. */
+  data?: string;
+  /** Previsão em texto livre; aparece no lugar da data. */
+  quando?: string;
   titulo: string;
   texto: string;
   local?: string;
   foto: FotoInfo | null;
+  /** Ainda vai acontecer. */
+  pendente?: boolean;
 };
 
 type Props = { marcos: MarcoComFoto[]; numero: number };
@@ -46,21 +51,26 @@ export function Timeline({ marcos, numero }: Props) {
     height: mc.foto!.height,
     alt: mc.titulo,
     title: mc.titulo,
-    description: formatarDataLonga(mc.data),
+    description: mc.pendente ? `Pendente · ${rotuloDoMarco(mc)}` : rotuloDoMarco(mc),
   }));
 
   return (
-    <Section id="historia" numero={numero} titulo="Nossa história" subtitulo="do primeiro oi até aqui">
+    <Section
+      id="historia"
+      numero={numero}
+      titulo="Nossa história"
+      subtitulo="do primeiro oi até aqui"
+    >
       <ol ref={lista} className="relative mx-auto max-w-5xl">
         {/* Trilho e linha que se desenha com a rolagem */}
         <div aria-hidden className="absolute inset-y-0 left-5 w-0.5 -translate-x-1/2 md:left-1/2">
-          <div className="absolute inset-0 rounded-full bg-line" />
+          <div className="bg-line absolute inset-0 rounded-full" />
           <m.div
-            className="absolute inset-0 origin-top rounded-full bg-gradient-to-b from-brand-rose-500 via-brand-rose-500 to-brand-gold-400"
+            className="from-brand-rose-500 via-brand-rose-500 to-brand-gold-400 absolute inset-0 origin-top rounded-full bg-gradient-to-b"
             style={{ scaleY: progresso }}
           />
-          <m.div className="absolute top-0 left-1/2 -ml-3.5 -mt-3.5 size-7" style={{ y: yCoracao }}>
-            <HeartIcon className="size-7 text-heart drop-shadow-[0_2px_6px_rgb(224_96_126/0.5)]" />
+          <m.div className="absolute top-0 left-1/2 -mt-3.5 -ml-3.5 size-7" style={{ y: yCoracao }}>
+            <HeartIcon className="text-heart size-7 drop-shadow-[0_2px_6px_rgb(224_96_126/0.5)]" />
           </m.div>
         </div>
 
@@ -69,13 +79,16 @@ export function Timeline({ marcos, numero }: Props) {
           const indiceSlide = comFoto.findIndex((c) => c.i === i);
           return (
             <li
-              key={`${marco.data}-${i}`}
+              key={`${marco.data ?? "pendente"}-${i}`}
               className="relative grid pb-14 pl-12 last:pb-0 md:grid-cols-2 md:gap-16 md:pb-20 md:pl-0"
             >
-              {/* Ponto na linha */}
+              {/* Ponto na linha: cheio para o que já aconteceu, vazado para o que ainda vai acontecer */}
               <span
                 aria-hidden
-                className="absolute top-2 left-5 size-3.5 -translate-x-1/2 rounded-full border-[3px] border-bg bg-gold shadow-[0_0_0_2px_var(--gold)] md:left-1/2"
+                className={cn(
+                  "border-bg absolute top-2 left-5 size-3.5 -translate-x-1/2 rounded-full border-[3px] shadow-[0_0_0_2px_var(--gold)] md:left-1/2",
+                  marco.pendente ? "bg-bg" : "bg-gold",
+                )}
               />
               <m.article
                 initial={{ opacity: 0, x: direita ? 36 : -36, y: 16 }}
@@ -87,43 +100,60 @@ export function Timeline({ marcos, numero }: Props) {
                   direita ? "md:col-start-2" : "md:col-start-1 md:items-end md:text-right",
                 )}
               >
-                <p className="text-eyebrow font-medium uppercase text-gold-text">
-                  <time dateTime={marco.data}>{formatarDataLonga(marco.data)}</time>
+                <p className="text-eyebrow text-gold-text flex flex-wrap items-center gap-2 font-medium uppercase">
+                  {marco.pendente ? (
+                    <span className="border-gold rounded-full border border-dashed px-2.5 py-0.5">
+                      Pendente
+                    </span>
+                  ) : null}
+                  {marco.data ? (
+                    <time dateTime={marco.data}>{rotuloDoMarco(marco)}</time>
+                  ) : (
+                    <span>{rotuloDoMarco(marco)}</span>
+                  )}
                 </p>
                 <h3 className="text-h2 font-medium">{marco.titulo}</h3>
                 {marco.local ? (
-                  <p className="flex items-center gap-1.5 text-sm text-muted">
+                  <p className="text-muted flex items-center gap-1.5 text-sm">
                     <MapPin className="size-4 shrink-0" aria-hidden />
                     {marco.local}
                   </p>
                 ) : null}
                 <p className="measure text-text">{marco.texto}</p>
 
-                <div className="mt-2 w-full max-w-sm">
-                  {marco.foto ? (
-                    <button
-                      type="button"
-                      onClick={() => setAberta(indiceSlide)}
-                      className="group relative block aspect-[4/3] w-full overflow-hidden rounded-md shadow-paper ring-1 ring-line"
-                      aria-label={`Ampliar foto: ${marco.titulo}`}
-                    >
-                      <Photo
-                        foto={marco.foto}
-                        alt={marco.titulo}
-                        fill
-                        sizes="(min-width: 768px) 24rem, 85vw"
-                        className="transition-transform duration-700 ease-out-soft group-hover:scale-105"
-                      />
-                      <span className="absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full bg-paper/90 text-brand-ink-900 opacity-90 shadow-soft">
-                        <ZoomIn className="size-4" aria-hidden />
-                      </span>
-                    </button>
-                  ) : (
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md ring-1 ring-line">
-                      <Photo foto={null} alt={`Foto: ${marco.titulo} (em breve)`} fill sizes="1px" />
-                    </div>
-                  )}
-                </div>
+                {/* Marco que já aconteceu e não tem foto fica só com o texto: um quadro vazio pareceria esquecido. */}
+                {marco.foto || marco.pendente ? (
+                  <div className="mt-2 w-full max-w-sm">
+                    {marco.foto ? (
+                      <button
+                        type="button"
+                        onClick={() => setAberta(indiceSlide)}
+                        className="group shadow-paper ring-line relative block aspect-[4/3] w-full overflow-hidden rounded-md ring-1"
+                        aria-label={`Ampliar foto: ${marco.titulo}`}
+                      >
+                        <Photo
+                          foto={marco.foto}
+                          alt={marco.titulo}
+                          fill
+                          sizes="(min-width: 768px) 24rem, 85vw"
+                          className="ease-out-soft transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <span className="bg-paper/90 text-brand-ink-900 shadow-soft absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full opacity-90">
+                          <ZoomIn className="size-4" aria-hidden />
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="border-gold/60 relative aspect-[4/3] w-full overflow-hidden rounded-md border-2 border-dashed">
+                        <Photo
+                          foto={null}
+                          alt={`Foto: ${marco.titulo} (ainda vai acontecer)`}
+                          fill
+                          sizes="1px"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : null}
               </m.article>
             </li>
           );
