@@ -1,1 +1,32 @@
-{}
+{
+  "familia-inteira": {
+    "src": "/fotos/familia-inteira.webp",
+    "width": 1466,
+    "height": 1026,
+    "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAQAgCdASoQAAsAA4BaJZgCdAYrnKKGiyvgAP7eBPSzNceTZyqGgTmK0cBbtyJdnkeH/TM33e2yRfPEl8MkoOhVbSshm8oZg9I9BFYHQrMS9BRvsomvzWmnK8seN3D5BkGBXPV87kUcAAAA"
+  },
+  "thaua-isaac": {
+    "src": "/fotos/thaua-isaac.webp",
+    "width": 1200,
+    "height": 1459,
+    "blurDataURL": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAQCdASoNABAAA4BaJagCdADHM2DmS2AA9rgqmiag6Xu1LdhKEThbUbVXph9B6Hsww+837YwrMHDmnKneVnB515v7LY3aP3KMdIAT/mtsiaw25rxYY5KWb9FkLZqt9meaWAAA"
+  },
+  "thaua-isaac-2": {
+    "src": "/fotos/thaua-isaac-2.webp",
+    "width": 1223,
+    "height": 1600,
+    "blurDataURL": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQAgCdASoMABAAA4BaJbACdH8AguCaAiUy77gA/gMNBBaikOH06OKP88p7GUgZBzqIfxEy3S/hSiNqcy+nj6e+Nbd6JYfUA7U7323sTcMe4llvq4JHw3BDXqOZexqdupM3VhrbbNBPDsi9SwAAAA=="
+  },
+  "thaua-maria-isaac": {
+    "src": "/fotos/thaua-maria-isaac.webp",
+    "width": 1277,
+    "height": 738,
+    "blurDataURL": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoQAAkAA4BaJbACdADicBlvdLwAAP7qVaME4/miNH0rcmBQxHutY23cO1JH4ItGk0A3xBgF0tDI+sFlvUl+AnzwGZGH4yYzPc5yiVdVxnCTjd7vCDxiu7hNAAA="
+  },
+  "thaua-maria-isaac-2": {
+    "src": "/fotos/thaua-maria-isaac-2.webp",
+    "width": 900,
+    "height": 1254,
+    "blurDataURL": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAwAgCdASoLABAAA4BaJaACdADcJQ3Yr228AADOD4/pJkjv4eiCwGs4wsok0fSgFXpbplbHNCIiJWR/qhqipAmF6BlE4DpRnGd955BRjVCenmeEQc8BgHQVszHp6V48M7ylFZCq9pwZhhT9KECDtB1oQAA="
+  }
+}
