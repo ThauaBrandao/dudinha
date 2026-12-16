@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Protótipo · A frase nas estrelas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Great+Vibes&display=swap"
+/>
+<style>
+  :root { --noite: #140b1a; --creme: #fbf6ee; --ouro: #f3d28e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: #0a060d; color: var(--creme);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* ---------- barra de opções (só do protótipo) ---------- */
+  .barra {
+    flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+    padding: 10px 16px; font-size: 13px;
+    background: #0f0913; border-bottom: 1px solid rgba(251, 246, 238, .08);
+  }
+  .barra .titulo { font-weight: 600; letter-spacing: .02em; }
+  .grupo { display: flex; align-items: center; gap: 8px; }
+  .grupo > span { color: rgba(251, 246, 238, .55); }
+  .seg {
+    display: inline-flex; padding: 3px; border-radius: 999px;
+    background: rgba(251, 246, 238, .06); border: 1px solid rgba(251, 246, 238, .08);
+  }
+  .seg button {
+    all: unset; cursor: pointer; padding: 5px 11px; border-radius: 999px;
+    color: rgba(251, 246, 238, .75); white-space: nowrap;
+  }
+  .seg button[aria-pressed="true"] { background: var(--ouro); color: #2a1a10; font-weight: 600; }
+  .seg button:focus-visible, .denovo:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+  .denovo {
+    all: unset; cursor: pointer; margin-left: auto; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid rgba(243, 210, 142, .5); color: var(--ouro); font-weight: 600;
+  }
+
+  /* ---------- palco: celular (moldura) ou computador (tela cheia) ---------- */
+  .area { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .encaixe { position: relative; }
+  .moldura { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+  body.celular .moldura {
+    border-radius: 44px;
+    box-shadow: 0 0 0 10px #1d1422, 0 0 0 11px rgba(251, 246, 238, .12), 0 30px 80px rgba(0, 0, 0, .6);
+  }
+
+  /* ---------- a seção final, igual à do site ---------- */
+  .fim {
+    position: relative; isolation: isolate; width: 100%; height: 100%; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; text-align: center;
+    background: var(--noite); container-type: inline-size;
+  }
+  .fundo {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(80% 50% at 50% 30%, #2e1c38 0%, transparent 70%),
+      radial-gradient(60% 40% at 80% 100%, #3a1426 0%, transparent 70%);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .texto { position: relative; padding: 0 1.5rem 7rem; }
+  @container (min-width: 768px) { .texto { padding-bottom: 6rem; } }
+  .frase {
+    margin: 0 auto; max-width: 36rem;
+    font-family: "Fraunces", Georgia, serif; font-weight: 500;
+    font-size: clamp(2rem, 1.4rem + 2.8cqw, 3.5rem); line-height: 1.08; letter-spacing: -0.015em;
+  }
+  .te-amo {
+    margin: 1rem 0 0; color: var(--ouro);
+    font-family: "Caveat", cursive; font-size: clamp(2.25rem, 1.6rem + 3cqw, 3.5rem); line-height: 1;
+  }
+  .acoes { margin-top: 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+  .botao {
+    all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem;
+    padding: .7rem 1.3rem; border-radius: 999px; font-size: .95rem; font-weight: 500;
+    box-shadow: inset 0 0 0 1px rgba(251, 246, 238, .3);
+  }
+  .botao:hover { background: rgba(255, 255, 255, .1); }
+  .assinatura { margin: 0; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: rgba(251, 246, 238, .7); }
+
+  .revela {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1), transform 1.2s cubic-bezier(.22, 1, .36, 1);
+  }
+  .mostrar .revela { opacity: 1; transform: none; }
+  .mostrar .revela:nth-child(2) { transition-delay: .8s; }
+  .mostrar .revela:nth-child(3) { transition-delay: 1.6s; }
+  .sem-transicao .revela { transition: none !important; }
+</style>
+</head>
+<body class="celular">
+  <header class="barra">
+    <span class="titulo">✦ Protótipo · a frase nas estrelas</span>
+    <div class="grupo">
+      <span>Tela</span>
+      <div class="seg" data-chave="tela">
+        <button data-valor="celular">Celular</button>
+        <button data-valor="computador">Computador</button>
+      </div>
+    </div>
+    <div class="grupo">
+      <span>Como aparece</span>
+      <div class="seg" data-chave="modo">
+        <button data-valor="escrevendo">Escrevendo, letra por letra</button>
+        <button data-valor="juntas">Todas juntas</button>
+      </div>
+    </div>
+    <div class="grupo">
+      <span>Letra</span>
+      <div class="seg" data-chave="fonte">
+        <button data-valor="italico">Serifa itálica</button>
+        <button data-valor="serifa">Serifa dos títulos</button>
+        <button data-valor="mao">Letra de mão</button>
+        <button data-valor="caligrafia">Caligrafia no nome</button>
+      </div>
+    </div>
+    <div class="grupo">
+      <span>Constelação</span>
+      <div class="seg" data-chave="linhas">
+        <button data-valor="sem">Só estrelas</button>
+        <button data-valor="com">Ligar as estrelas</button>
+      </div>
+    </div>
+    <div class="grupo">
+      <span>Embaixo</span>
+      <div class="seg" data-chave="teamo">
+        <button data-valor="manter">Com “Te amo, meu bem.”</button>
+        <button data-valor="tirar">Sem (o céu já diz)</button>
+      </div>
+    </div>
+    <button class="denovo" id="denovo" type="button">↻ Ver de novo</button>
+  </header>
+
+  <main class="area">
+    <div class="encaixe" id="encaixe">
+      <div class="moldura" id="moldura">
+        <section class="fim" id="fim" aria-labelledby="fim-titulo">
+          <div class="fundo" aria-hidden="true"></div>
+          <canvas id="ceu" aria-hidden="true"></canvas>
+          <!-- Para leitores de tela: a frase que as estrelas escrevem. -->
+          <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">
+            Dudinha, eu te amo demais!
+          </p>
+          <div class="texto" id="texto">
+            <h2 id="fim-titulo" class="frase revela">Essa é só a primeira página.</h2>
+            <p class="te-amo revela">Te amo, meu bem.</p>
+            <div class="acoes revela">
+              <button class="botao" id="botao-site" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                Ver de novo desde o início
+              </button>
+              <p class="assinatura">Feito à mão, com amor, por Thauã</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------- opções
+  const FRASE = "Dudinha, eu te amo demais!";
+  /** [texto da linha, tamanho relativo] — o primeiro nome maior, o sobrenome mais delicado. */
+  const LINHAS = {
+    estreito: [["Dudinha,", 1], ["eu te amo", 0.56], ["demais!", 0.56]],
+    largo: [["Dudinha,", 1], ["eu te amo demais!", 0.5]],
+  };
+  /**
+   * css(tamanho, linha): a fonte de cada linha (a 0 é "Dudinha,").
+   * densidade(linha): distância mínima entre estrelas, em fração do tamanho da letra.
+   */
+  const ITALICO = (s) => `italic 300 ${s}px "Fraunces"`;
+  const FONTES = {
+    italico: { css: ITALICO, densidade: () => 0.07 },
+    serifa: { css: (s) => `300 ${s}px "Fraunces"`, densidade: () => 0.07 },
+    mao: { css: (s) => `500 ${s}px "Caveat"`, densidade: () => 0.066 },
+    // caligrafia só no primeiro nome: o sobrenome em letra tão fina fica ilegível no celular
+    caligrafia: {
+      css: (s, i) => (i === 0 ? `400 ${s}px "Great Vibes"` : ITALICO(s)),
+      densidade: (i) => (i === 0 ? 0.058 : 0.07),
+    },
+  };
+
+  const params = new URLSearchParams(location.search);
+  const estado = {
+    tela: params.get("tela") ?? (innerWidth < 700 ? "computador" : "celular"),
+    modo: params.get("modo") ?? "juntas",
+    fonte: params.get("fonte") ?? "caligrafia",
+    linhas: params.get("linhas") ?? "com",
+    teamo: params.get("teamo") ?? "manter",
+  };
+  /** ?t=3.5 congela a animação nesse segundo (usado para conferir quadros). */
+  const tempoFixo = params.has("t") ? Number(params.get("t")) : null;
+
+  // ---------------------------------------------------------------- elementos
+  const cv = document.getElementById("ceu");
+  const ctx = cv.getContext("2d");
+  const texto = document.getElementById("texto");
+  const moldura = document.getElementById("moldura");
+  const encaixe = document.getElementById("encaixe");
+  const area = document.querySelector(".area");
+
+  // ---------------------------------------------------------------- desenho das estrelas
+  function sprite(paradas) {
+    const t = 64;
+    const c = document.createElement("canvas");
+    c.width = c.height = t;
+    const g = c.getContext("2d");
+    const gr = g.createRadialGradient(t / 2, t / 2, 0, t / 2, t / 2, t / 2);
+    for (const [o, cor] of paradas) gr.addColorStop(o, cor);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, t, t);
+    return c;
+  }
+  const NUCLEO_OURO = sprite([[0, "rgba(255,251,240,1)"], [0.28, "rgba(247,222,165,1)"], [0.5, "rgba(243,210,142,.32)"], [1, "rgba(243,210,142,0)"]]);
+  const HALO_OURO = sprite([[0, "rgba(243,206,140,.5)"], [0.35, "rgba(240,180,120,.14)"], [1, "rgba(240,180,120,0)"]]);
+  const NUCLEO_CREME = sprite([[0, "rgba(255,255,255,1)"], [0.28, "rgba(251,246,238,1)"], [0.5, "rgba(251,246,238,.28)"], [1, "rgba(251,246,238,0)"]]);
+
+  function estrela(nucleo, halo, x, y, r, a, extra = 0, forte = false) {
+    if (a <= 0.003) return;
+    ctx.globalAlpha = Math.min(1, a);
+    const d = r * 4.8;
+    ctx.drawImage(nucleo, x - d / 2, y - d / 2, d, d);
+    if (!halo) return;
+    const R = r * (forte ? 9 : 5.5) * (1 + extra * 0.9);
+    ctx.globalAlpha = Math.min(1, Math.min(1, a) * (forte ? 0.55 : 0.26) + extra * 0.35);
+    ctx.drawImage(halo, x - R, y - R, R * 2, R * 2);
+  }
+
+  // ---------------------------------------------------------------- o nome vira pontos
+  const OFF = document.createElement("canvas");
+  const octx = OFF.getContext("2d", { willReadFrequently: true });
+
+  function caixa(txt, css) {
+    octx.font = css;
+    const m = octx.measureText(txt);
+    return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent };
+  }
+
+  /** Escreve a linha numa tela escondida e espalha estrelas sobre a tinta, sem deixá-las grudar. */
+  function amostrar(txt, css, c, xEsq, yTopo, minDist) {
+    const pad = 3;
+    const w = Math.ceil(c.l + c.r) + pad * 2;
+    const h = Math.ceil(c.a + c.d) + pad * 2;
+    OFF.width = w;
+    OFF.height = h;
+    octx.font = css;
+    octx.fillStyle = "#fff";
+    octx.textBaseline = "alphabetic";
+    octx.textAlign = "left";
+    octx.fillText(txt, pad + c.l, pad + c.a);
+    const d = octx.getImageData(0, 0, w, h).data;
+    const tinta = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 120) tinta.push(x, y);
+
+    const n = tinta.length / 2;
+    const ordem = new Uint32Array(n);
+    for (let i = 0; i < n; i++) ordem[i] = i;
+    for (let i = n - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = ordem[i]; ordem[i] = ordem[j]; ordem[j] = tmp;
+    }
+    const cel = minDist / Math.SQRT2;
+    const gw = Math.ceil(w / cel) + 1;
+    const gh = Math.ceil(h / cel) + 1;
+    const grade = new Int32Array(gw * gh).fill(-1);
+    const px = [];
+    const py = [];
+    const md2 = minDist * minDist;
+    for (const k of ordem) {
+      const x = tinta[2 * k] + Math.random();
+      const y = tinta[2 * k + 1] + Math.random();
+      const gx = (x / cel) | 0;
+      const gy = (y / cel) | 0;
+      let livre = true;
+      for (let yy = Math.max(0, gy - 2); livre && yy <= Math.min(gh - 1, gy + 2); yy++) {
+        for (let xx = Math.max(0, gx - 2); xx <= Math.min(gw - 1, gx + 2); xx++) {
+          const q = grade[yy * gw + xx];
+          if (q >= 0) {
+            const dx = px[q] - x;
+            const dy = py[q] - y;
+            if (dx * dx + dy * dy < md2) { livre = false; break; }
+          }
+        }
+      }
+      if (!livre) continue;
+      grade[gy * gw + gx] = px.length;
+      px.push(x);
+      py.push(y);
+    }
+    return px.map((x, i) => ({ x: xEsq - pad + x, y: yTopo - pad + py[i] }));
+  }
+
+  function pontosDoNome(fator) {
+    const estreito = larg < 640;
+    const fonte = FONTES[estado.fonte];
+    const linhas = estreito ? LINHAS.estreito : LINHAS.largo;
+    const topo = alt * (estreito ? 0.07 : 0.08);
+    const base = texto.offsetTop - alt * (estreito ? 0.05 : 0.07);
+    const maxW = larg * (estreito ? 0.86 : 0.78);
+    const maxH = base - topo;
+    const VAO = 0.2;
+
+    // A Fraunces muda de proporção conforme o tamanho (tamanho óptico): mede no próprio tamanho e ajusta.
+    let s = 100;
+    let caixas = [];
+    for (let k = 0; k < 6; k++) {
+      caixas = linhas.map(([t, e], i) => caixa(t, fonte.css(s * e, i)));
+      const largMax = Math.max(...caixas.map((c) => c.l + c.r));
+      const altTot = caixas.reduce((acc, c, i) => acc + c.a + c.d + (i ? VAO * s * linhas[i][1] : 0), 0);
+      const novo = Math.min(s * (maxW / largMax), s * (maxH / altTot), estreito ? 100 : 170);
+      if (Math.abs(novo - s) < 0.3) break;
+      s = novo;
+    }
+    caixas = linhas.map(([t, e], i) => caixa(t, fonte.css(s * e, i)));
+    const bloco = caixas.reduce((acc, c, i) => acc + c.a + c.d + (i ? VAO * s * linhas[i][1] : 0), 0);
+    let y = topo + (maxH - bloco) / 2;
+    const pontos = [];
+    linhas.forEach(([t, e], i) => {
+      const c = caixas[i];
+      if (i) y += VAO * s * e;
+      const tam = s * e;
+      // letras grandes (computador) não podem ficar ralas: limita a distância entre estrelas
+      const minDist = Math.max(2.4, Math.min(estreito ? 4.2 : 5, tam * fonte.densidade(i))) * fator;
+      const xEsq = larg / 2 - (c.l + c.r) / 2;
+      for (const p of amostrar(t, fonte.css(tam, i), c, xEsq, y, minDist)) pontos.push({ ...p, linha: i, minDist });
+      y += c.a + c.d;
+    });
+    return pontos;
+  }
+
+  // ---------------------------------------------------------------- montagem da cena
+  let larg = 0, alt = 0, dpr = 1;
+  let fundo = [], nome = [], arestas = [], cadentes = [];
+  let tFim = 0, t0 = 0, raf = 0, mostrou = false;
+
+  function preparar() {
+    larg = cv.offsetWidth;
+    alt = cv.offsetHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(larg * dpr);
+    cv.height = Math.round(alt * dpr);
+    const estreito = larg < 640;
+
+    // o nome — com um teto de estrelas para não pesar no celular
+    const teto = estreito ? 950 : 1700;
+    let fator = 1;
+    let pts = pontosDoNome(fator);
+    for (let k = 0; k < 5 && pts.length > teto; k++) {
+      fator *= Math.sqrt(pts.length / teto) * 1.03;
+      pts = pontosDoNome(fator);
+    }
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const porLinha = {};
+    for (const p of pts) {
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+      const l = (porLinha[p.linha] ??= { min: Infinity, max: -Infinity });
+      l.min = Math.min(l.min, p.x); l.max = Math.max(l.max, p.x);
+    }
+    const nLinhas = Object.keys(porLinha).length;
+    const escrevendo = estado.modo === "escrevendo";
+
+    nome = pts.map((p) => {
+      const ox = Math.random() * larg;
+      const oy = Math.random() * alt;
+      const dx = p.x - ox, dy = p.y - oy;
+      const dist = Math.hypot(dx, dy) || 1;
+      // caminho em curva, todas girando para o mesmo lado (parece um redemoinho de estrelas)
+      const curva = (0.12 + Math.random() * 0.3) * dist;
+      const l = porLinha[p.linha];
+      const ordem = (p.linha + (p.x - l.min) / (l.max - l.min || 1)) / nLinhas; // ordem de leitura, 0 → 1
+      const atraso = escrevendo ? 0.5 + ordem * 4.6 + Math.random() * 0.35 : 0.3 + Math.random() * 2.2;
+      const dur = escrevendo ? 1.3 + Math.random() * 0.6 : 2.8 + Math.random() * 0.9;
+      const forte = Math.random() < 0.07;
+      const r = Math.min(1.8, Math.max(0.75, p.minDist * 0.3)) * (0.7 + Math.random() * 0.5) * (forte ? 1.4 : 1);
+      return {
+        ox, oy, tx: p.x, ty: p.y,
+        cx: (ox + p.x) / 2 - (dy / dist) * curva,
+        cy: (oy + p.y) / 2 + (dx / dist) * curva,
+        atraso, dur, chegada: atraso + dur, r, forte, linha: p.linha, minDist: p.minDist,
+        fase: Math.random() * Math.PI * 2,
+        xn: ((p.x - minX) / (maxX - minX || 1) + (0.18 * (p.y - minY)) / (maxY - minY || 1)) / 1.18,
+      };
+    });
+    tFim = nome.reduce((m, e) => Math.max(m, e.chegada), 0);
+
+    // o resto do céu, como hoje
+    fundo = Array.from({ length: estreito ? 110 : 180 }, () => ({
+      x: Math.random() * larg,
+      y: Math.random() * alt,
+      r: 0.4 + Math.random() * 1.1,
+      fase: Math.random() * Math.PI * 2,
+    }));
+
+    // linhas de constelação: cada estrela se liga às 2 vizinhas mais próximas da mesma linha
+    arestas = [];
+    if (estado.linhas === "com") {
+      const vistas = new Set();
+      for (let i = 0; i < nome.length; i++) {
+        const a = nome[i];
+        const lim = (a.minDist * 2.1) ** 2;
+        const viz = [];
+        for (let j = 0; j < nome.length; j++) {
+          if (j === i || nome[j].linha !== a.linha) continue;
+          const d2 = (nome[j].tx - a.tx) ** 2 + (nome[j].ty - a.ty) ** 2;
+          if (d2 < lim) viz.push([d2, j]);
+        }
+        viz.sort((p, q) => p[0] - q[0]);
+        for (const [, j] of viz.slice(0, 2)) {
+          const chave = i < j ? i * 100000 + j : j * 100000 + i;
+          if (!vistas.has(chave)) { vistas.add(chave); arestas.push([i, j]); }
+        }
+      }
+    }
+
+    // estrelas cadentes, depois que o nome se forma
+    cadentes = [];
+    let tc = tFim + 1.6;
+    for (let k = 0; k < 14; k++) {
+      cadentes.push({
+        t: tc,
+        x: larg * (0.45 + Math.random() * 0.5),
+        y: alt * (0.02 + Math.random() * 0.16),
+        ang: Math.PI * (0.78 + Math.random() * 0.1),
+        vel: (estreito ? 520 : 900) * (0.85 + Math.random() * 0.3),
+        vida: 0.9 + Math.random() * 0.3,
+        comp: estreito ? 90 : 160,
+      });
+      tc += 6 + Math.random() * 6;
+    }
+
+    window.__prototipo = { estrelasNoNome: nome.length, segundosAteFormar: +tFim.toFixed(2), arestas: arestas.length };
+  }
+
+  // ---------------------------------------------------------------- animação
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const ponto = { x: 0, y: 0 };
+  function naCurva(e, q, out) {
+    const u = 1 - q;
+    out.x = u * u * e.ox + 2 * u * q * e.cx + q * q * e.tx;
+    out.y = u * u * e.oy + 2 * u * q * e.cy + q * q * e.ty;
+  }
+
+  function quadro(agora) {
+    const t = tempoFixo ?? (agora - t0) / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, larg, alt);
+
+    // linhas da constelação, finas, surgindo depois que as duas pontas chegam
+    if (arestas.length) {
+      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = "#F3D28E";
+      for (const [i, j] of arestas) {
+        const a = nome[i], b = nome[j];
+        const v = clamp01((t - Math.max(a.chegada, b.chegada) - 0.2) / 0.9);
+        if (v <= 0) continue;
+        ctx.globalAlpha = 0.2 * v;
+        ctx.beginPath();
+        ctx.moveTo(a.tx, a.ty);
+        ctx.lineTo(b.tx, b.ty);
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalCompositeOperation = "lighter";
+
+    for (const e of fundo) {
+      estrela(NUCLEO_CREME, null, e.x, e.y, e.r, (0.55 + 0.45 * Math.sin(t * 1.43 + e.fase)) * 0.85);
+    }
+
+    // brilho que corre pelo nome de tempos em tempos, depois de pronto
+    const depois = t - tFim - 0.8;
+    let onda = null;
+    if (depois > 0) {
+      const ciclo = depois % 7;
+      if (ciclo < 2.8) onda = -0.25 + (ciclo / 2.8) * 1.5;
+    }
+    const acender = clamp01(t / 1.4);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#F3D28E";
+
+    for (const e of nome) {
+      const p = clamp01((t - e.atraso) / e.dur);
+      const q = easeInOut(p);
+      let x = e.tx, y = e.ty;
+      if (p <= 0) { x = e.ox; y = e.oy; }
+      else if (p < 1) { naCurva(e, q, ponto); x = ponto.x; y = ponto.y; }
+
+      const pisca = p >= 1 ? 0.9 + 0.1 * Math.sin(t * 1.43 + e.fase) : 0.7 + 0.3 * Math.sin(t * 1.43 + e.fase);
+      const dt = (t - e.chegada) / 0.24;
+      const lampejo = Math.exp(-dt * dt); // acende ao chegar
+      const brilhoOnda = onda === null ? 0 : 0.75 * Math.exp(-(((e.xn - onda) / 0.06) ** 2));
+      const base = 0.26 * acender;
+      const a = (base + (1 - base) * q) * pisca;
+      const extra = lampejo * 0.9 + brilhoOnda;
+      const r = e.r * (1 + 0.6 * lampejo + 0.3 * brilhoOnda);
+
+      // rastro de purpurina enquanto voa: pontinhos que vão sumindo atrás da estrela
+      if (p > 0 && p < 1) {
+        const voo = Math.sin(Math.PI * p);
+        for (let k = 1; k <= 4; k++) {
+          naCurva(e, easeInOut(Math.max(0, p - k * 0.022)), ponto);
+          estrela(NUCLEO_OURO, null, ponto.x, ponto.y, r * (1 - k * 0.16), voo * 0.5 * (1 - k * 0.22) * a);
+        }
+      }
+      estrela(NUCLEO_OURO, HALO_OURO, x, y, r, a + extra * 0.3, extra, e.forte);
+    }
+
+    for (const c of cadentes) {
+      const idade = t - c.t;
+      if (idade < 0 || idade > c.vida) continue;
+      const k = idade / c.vida;
+      const dx = Math.cos(c.ang), dy = Math.sin(c.ang);
+      const hx = c.x + dx * c.vel * idade, hy = c.y + dy * c.vel * idade;
+      const comp = c.comp * Math.min(1, k * 3);
+      const g = ctx.createLinearGradient(hx - dx * comp, hy - dy * comp, hx, hy);
+      g.addColorStop(0, "rgba(251,246,238,0)");
+      g.addColorStop(1, "rgba(251,246,238,.9)");
+      ctx.globalAlpha = Math.sin(Math.PI * k);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(hx - dx * comp, hy - dy * comp);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+      estrela(NUCLEO_CREME, null, hx, hy, 1.3, Math.sin(Math.PI * k));
+    }
+
+    if (!mostrou && t >= tFim + 0.1) {
+      texto.classList.add("mostrar");
+      mostrou = true;
+    }
+    if (tempoFixo === null) raf = requestAnimationFrame(quadro);
+  }
+
+  function reiniciar() {
+    cancelAnimationFrame(raf);
+    texto.classList.add("sem-transicao");
+    texto.classList.remove("mostrar");
+    void texto.offsetHeight;
+    texto.classList.remove("sem-transicao");
+    mostrou = false;
+    preparar();
+    t0 = performance.now();
+    raf = requestAnimationFrame(quadro);
+  }
+
+  // ---------------------------------------------------------------- tela e controles
+  function aplicarTela() {
+    document.querySelector(".te-amo").hidden = estado.teamo === "tirar";
+    document.body.classList.toggle("celular", estado.tela === "celular");
+    const aw = area.clientWidth, ah = area.clientHeight;
+    if (estado.tela === "celular") {
+      const k = Math.min(1, (ah - 40) / 844, (aw - 40) / 390);
+      encaixe.style.width = 390 * k + "px";
+      encaixe.style.height = 844 * k + "px";
+      moldura.style.width = "390px";
+      moldura.style.height = "844px";
+      moldura.style.transform = `scale(${k})`;
+    } else {
+      encaixe.style.width = aw + "px";
+      encaixe.style.height = ah + "px";
+      moldura.style.width = aw + "px";
+      moldura.style.height = ah + "px";
+      moldura.style.transform = "none";
+    }
+  }
+
+  function marcarBotoes() {
+    for (const seg of document.querySelectorAll(".seg")) {
+      for (const b of seg.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(estado[seg.dataset.chave] === b.dataset.valor));
+      }
+    }
+  }
+
+  document.querySelectorAll(".seg").forEach((seg) => {
+    seg.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      estado[seg.dataset.chave] = b.dataset.valor;
+      marcarBotoes();
+      aplicarTela();
+      reiniciar();
+    });
+  });
+  document.getElementById("denovo").addEventListener("click", reiniciar);
+  document.getElementById("botao-site").addEventListener("click", reiniciar);
+
+  let espera = 0;
+  addEventListener("resize", () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => { aplicarTela(); reiniciar(); }, 150);
+  });
+
+  // ---------------------------------------------------------------- início
+  async function comecar() {
+    await Promise.all(
+      Object.values(FONTES).flatMap((f) => [0, 1].map((i) => document.fonts.load(f.css(48, i), FRASE).catch(() => {}))),
+    );
+    await document.fonts.ready;
+    marcarBotoes();
+    aplicarTela();
+    reiniciar();
+  }
+  comecar();
+})();
+</script>
+</body>
+</html>
