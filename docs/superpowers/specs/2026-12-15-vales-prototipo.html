@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Vales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,0..100;1,9..144,400..600,0..100&display=swap">
+<style>
+/* ---------- Tokens do site (app/globals.css) ---------- */
+:root {
+  --bg: #fff5f7; --surface: #ffffff; --surface-soft: #f9d5dd; --paper: #fbf6ee;
+  --text: #2a1b22; --text-strong: #6b1f3a; --text-muted: #6e5560;
+  --accent: #b83a58; --accent-hover: #9e2f4c; --on-accent: #ffffff;
+  --heart: #e0607e; --gold: #d4a657; --gold-text: #8a6420; --success: #2f7a5b;
+  --line: rgb(107 31 58 / 0.14);
+  --shadow-soft: 0 1px 2px rgb(107 31 58 / 0.06), 0 8px 24px -8px rgb(107 31 58 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(107 31 58 / 0.08), 0 24px 48px -16px rgb(107 31 58 / 0.3);
+  --shadow-paper: 0 1px 1px rgb(42 27 34 / 0.08), 0 12px 28px -12px rgb(42 27 34 / 0.35);
+  --ease: cubic-bezier(.22,1,.36,1);
+  --display: "Fraunces", Georgia, serif;
+  --sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+  color-scheme: light;
+}
+.night {
+  --bg: #140b1a; --surface: #22142b; --surface-soft: #2e1c38; --paper: #f3eadb;
+  --text: #fbf6ee; --text-strong: #f9d5dd; --text-muted: #c9b3c0;
+  --accent: #f08da5; --accent-hover: #f5a9bb; --on-accent: #140b1a;
+  --heart: #f08da5; --gold-text: #e3c07f; --success: #6fcf9f; --line: rgb(249 213 221 / 0.16);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
+  font-size: 1rem; line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: clip;
+  transition: background-color .5s, color .5s;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40rem 30rem at 10% 0%, color-mix(in srgb, var(--surface-soft) 55%, transparent), transparent 70%),
+    radial-gradient(36rem 28rem at 100% 60%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%);
+}
+h2, h3, h4 { font-family: var(--display); color: var(--text-strong); font-variation-settings: "SOFT" 60, "opsz" 96; text-wrap: balance; font-weight: 500; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--heart); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; color: inherit; }
+.container { width: 100%; max-width: 62rem; margin-inline: auto; padding-inline: 1.25rem; }
+.hand { font-family: var(--hand); }
+.muted { color: var(--text-muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Barra do protótipo (não vai para o site) ---------- */
+.proto-bar {
+  position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; gap: .5rem 1.1rem;
+  align-items: center; padding: .55rem 1rem;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px);
+  border-bottom: 1px dashed var(--accent); font-size: .8rem; line-height: 1.35;
+}
+.proto-bar strong { color: var(--text-strong); }
+.grupo-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.grupo-chips > span { color: var(--text-muted); margin-right: .15rem; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: .32rem .75rem; cursor: pointer; white-space: nowrap;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.nota-proto {
+  max-width: 36rem; margin: 2.5rem auto 0; font-size: .82rem; line-height: 1.55; color: var(--text-muted);
+  border-left: 2px dashed var(--accent); padding: .25rem 0 .25rem .9rem;
+}
+.nota-proto p { margin: 0 0 .5rem; }
+.exemplo {
+  display: inline-block; font-family: var(--sans); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase;
+  color: #b83a58; border: 1px dashed #b83a58; border-radius: 999px; padding: .05rem .45rem; vertical-align: middle;
+}
+
+/* ---------- Capítulo ---------- */
+.capitulo { padding-block: clamp(3.5rem, 2.5rem + 5vw, 7rem); }
+.cab { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .7rem; margin-bottom: 1.6rem; }
+.eyebrow { margin: 0; font-size: .75rem; line-height: 1.2; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; color: var(--gold-text); }
+h2 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.08; letter-spacing: -.015em; }
+.sub-hand { margin: .1rem 0 0; font-family: var(--hand); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.1; color: var(--accent); }
+.intro { max-width: 32rem; margin: 0 auto; text-align: center; font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.5; color: var(--text-muted); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: .75rem 1.4rem; font-weight: 500;
+  box-shadow: var(--shadow-soft); transition: background-color .2s, transform .2s var(--ease);
+}
+.btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn[disabled] { opacity: .45; cursor: default; transform: none; }
+.link { background: none; border: 0; padding: .3rem; cursor: pointer; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; font-size: .9rem; }
+.centro { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+
+/* ---------- Status: próximo vale ---------- */
+.status {
+  max-width: 26rem; margin: 2rem auto 0; padding: 1rem 1.2rem; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-soft);
+}
+.status p { margin: 0; }
+.status .grande { font-family: var(--display); font-size: 1.35rem; color: var(--text-strong); line-height: 1.25; }
+.status .peq { font-size: .85rem; color: var(--text-muted); margin-top: .2rem; }
+.barra { height: 6px; border-radius: 99px; background: var(--surface-soft); margin-top: .8rem; overflow: hidden; }
+.barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--heart), var(--gold)); border-radius: inherit; transition: width .6s var(--ease); }
+.pontos { display: flex; justify-content: center; gap: .35rem; margin-top: .75rem; }
+.pontos span { width: .55rem; height: .55rem; border-radius: 50%; background: var(--surface-soft); }
+.pontos span.aberto { background: var(--accent); }
+.pontos span.liberado { background: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); }
+
+/* ---------- O bilhete (vale) ---------- */
+.vale {
+  --r: 11px;
+  position: relative; display: grid; grid-template-columns: 3.1rem 1fr; min-height: 9.5rem;
+  background: var(--paper); color: #2a1b22; border-radius: 6px;
+  filter: drop-shadow(0 10px 14px rgb(42 27 34 / .18));
+  -webkit-mask:
+    radial-gradient(var(--r) at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(var(--r) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+          mask:
+    radial-gradient(var(--r) at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(var(--r) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.vale::after { /* textura leve de papel */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 90% at 80% 0%, rgb(212 166 87 / .16), transparent 60%);
+}
+.vale-canhoto {
+  display: grid; place-items: center; border-right: 2px dashed rgb(107 31 58 / .28);
+  background: color-mix(in srgb, #f9d5dd 55%, #fbf6ee);
+}
+.vale-num { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: #6b1f3a; font-weight: 600; }
+.vale-corpo { display: flex; gap: .9rem; align-items: center; padding: 1rem 1.2rem 1rem 1rem; }
+.vale-emoji { font-size: 2.6rem; line-height: 1; flex: none; filter: drop-shadow(0 3px 3px rgb(42 27 34 / .15)); }
+.vale-tipo { margin: 0; font-family: var(--hand); font-size: 1.25rem; line-height: 1; color: #b83a58; }
+.vale-titulo { margin: 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.1; color: #6b1f3a; font-weight: 500; font-variation-settings: "SOFT" 60, "opsz" 96; }
+.vale-desc { margin: .3rem 0 0; font-size: .9rem; line-height: 1.4; color: #4a3640; }
+.vale-validade { margin: .35rem 0 0; font-family: var(--hand); font-size: 1.05rem; line-height: 1; color: #8a6420; }
+.carimbo {
+  position: absolute; right: .9rem; top: .7rem; z-index: 2; transform: rotate(-9deg);
+  font-family: var(--sans); font-weight: 600; font-size: .65rem; letter-spacing: .16em; text-transform: uppercase; line-height: 1.25;
+  color: #2f7a5b; border: 2px solid currentColor; border-radius: 6px; padding: .2rem .45rem; text-align: center; opacity: .85;
+  background: rgb(251 246 238 / .7);
+}
+
+/* Verso (costas) do bilhete */
+.verso-vale {
+  position: relative; height: 100%; min-height: inherit; border-radius: 6px; overflow: hidden; color: #f3d9a4;
+  display: grid; place-items: center; text-align: center;
+  background:
+    radial-gradient(circle at 12px 12px, rgb(212 166 87 / .22) 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(135deg, #7a2343, #5a1730);
+}
+.verso-vale::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed rgb(212 166 87 / .55); border-radius: 4px; }
+.verso-vale .v-vale { font-family: var(--hand); font-size: 2rem; line-height: 1; }
+.verso-vale .v-q { font-family: var(--display); font-size: 1rem; letter-spacing: .3em; opacity: .8; }
+
+/* ---------- A · Sorteio: o monte ---------- */
+.monte {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .9rem;
+  max-width: 34rem; margin: 2.2rem auto 0;
+}
+@media (min-width: 720px) { .monte { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 52rem; } }
+.papel {
+  --rot: 0deg; position: relative; aspect-ratio: 1.55; border: 0; padding: 0; background: none; cursor: default;
+  transform: rotate(var(--rot)); transition: transform .35s var(--ease), opacity .4s, filter .3s;
+  border-radius: 6px; filter: drop-shadow(0 6px 8px rgb(42 27 34 / .18));
+}
+.papel .verso-vale { position: absolute; inset: 0; min-height: 0; }
+.papel .verso-vale .v-vale { font-size: 1.6rem; }
+.papel.vazio { visibility: hidden; }
+.papel[disabled] { filter: grayscale(.35) drop-shadow(0 4px 6px rgb(42 27 34 / .12)); opacity: .6; }
+.papel.pode { cursor: pointer; animation: chamar 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .18s); }
+.papel.pode:hover, .papel.pode:focus-visible { transform: rotate(0deg) translateY(-6px) scale(1.04); animation: none; }
+@keyframes chamar { 0%, 80%, 100% { transform: rotate(var(--rot)); } 88% { transform: rotate(calc(var(--rot) + 3deg)) translateY(-3px); } 94% { transform: rotate(calc(var(--rot) - 2deg)); } }
+.cadeado { position: absolute; right: .45rem; top: .4rem; font-size: .9rem; }
+
+/* ---------- B · Sequência: envelopes ---------- */
+.envelopes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem .9rem;
+  max-width: 34rem; margin: 2.2rem auto 0;
+}
+@media (min-width: 720px) { .envelopes { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 52rem; } }
+.env {
+  position: relative; aspect-ratio: 1.45; border: 0; padding: 0; cursor: default; text-align: center;
+  background: #efe3cf; color: #6b1f3a; border-radius: 6px; box-shadow: var(--shadow-paper);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: .55rem;
+  transition: transform .3s var(--ease), opacity .3s;
+}
+.env::before { /* aba */
+  content: ""; position: absolute; inset: 0 0 38% 0; background: #e4d3b8;
+  clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / .06);
+}
+.env .selo { position: absolute; left: 50%; top: 62%; width: 2.6rem; height: 2.6rem; transform: translate(-50%, -50%); }
+.env .selo svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgb(42 27 34 / .3)); }
+.env .selo b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: .95rem; color: #f3d9a4; padding-top: 1px; }
+.env .quando { position: relative; font-size: .72rem; letter-spacing: .06em; line-height: 1.2; color: #6e5560; }
+.env .quando strong { color: #6b1f3a; font-weight: 600; }
+.env.trancado { opacity: .62; }
+.env.trancado .selo { filter: grayscale(.5); }
+.env.liberado { cursor: pointer; box-shadow: var(--shadow-paper), 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent); }
+.env.liberado .selo { animation: pulsar 1.8s ease-in-out infinite; }
+.env.liberado:hover, .env.liberado:focus-visible { transform: translateY(-4px); }
+@keyframes pulsar { 50% { transform: translate(-50%, -50%) scale(1.12); } }
+.env.aberto { background: var(--paper); cursor: pointer; justify-content: center; padding: .5rem; }
+.env.aberto::before { inset: 0 0 auto 0; height: 22%; clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: .55; }
+.env.aberto .emoji { font-size: 1.9rem; line-height: 1; position: relative; }
+.env.aberto .tit { position: relative; font-family: var(--display); font-size: 1.02rem; line-height: 1.15; margin-top: .3rem; color: #6b1f3a; }
+.env.aberto .quando { margin-top: .15rem; }
+
+/* ---------- Carteira ---------- */
+.parte { margin-top: clamp(3.5rem, 2.5rem + 4vw, 5.5rem); }
+.parte-cab { max-width: 34rem; margin: 0 auto 1.6rem; text-align: center; }
+.parte-cab h3 { margin: 0 0 .35rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem); line-height: 1.15; }
+.parte-cab p { margin: 0; color: var(--text-muted); }
+.carteira { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.3rem; max-width: 60rem; margin: 0 auto; }
+.item-carteira { display: flex; flex-direction: column; gap: .6rem; width: min(100%, 29rem); }
+.item-carteira .acoes { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; font-size: .85rem; color: var(--text-muted); }
+.btn-peq { padding: .5rem 1rem; font-size: .9rem; }
+.vazio-carteira { text-align: center; color: var(--text-muted); font-family: var(--hand); font-size: 1.5rem; }
+
+/* ---------- Revelação ---------- */
+.revelar {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.25rem;
+  background: rgb(20 11 26 / .72); backdrop-filter: blur(6px);
+  animation: aparecer .3s ease both;
+}
+.revelar[hidden] { display: none; }
+@keyframes aparecer { from { opacity: 0; } }
+.rev-caixa { width: min(26rem, 100%); text-align: center; color: #fbf6ee; }
+.rev-caixa .eyebrow { color: #e3c07f; margin-bottom: 1rem; }
+.rev-caixa .vale { text-align: left; }
+.cena { perspective: 1100px; }
+.flip { position: relative; min-height: 10.5rem; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3,1.35,.5,1); }
+.flip.virado { transform: rotateY(180deg); }
+.flip .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip .face.costas { position: absolute; inset: 0; }
+.flip .face.costas .verso-vale { min-height: 10.5rem; }
+.flip .face.frente { transform: rotateY(180deg); position: relative; }
+.flip .face.frente .vale { min-height: 10.5rem; text-align: left; }
+.flip.sem-giro { transition: none; }
+.raspa { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; border-radius: 6px; touch-action: none; cursor: grab; transition: opacity .5s; }
+.raspa.sumindo { opacity: 0; pointer-events: none; }
+.rev-dica { margin: 1rem 0 0; font-family: var(--hand); font-size: 1.45rem; line-height: 1.1; color: #f9d5dd; min-height: 1.6rem; }
+.revelar .link { color: #c9b3c0; }
+
+/* Confete (DOM leve) */
+.confete { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+.confete i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: cair var(--d) cubic-bezier(.3,.6,.5,1) forwards; }
+@keyframes cair { to { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: .9; } }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 1.25rem; z-index: 80; transform: translate(-50%, 140%);
+  width: min(30rem, calc(100% - 2rem)); background: #22142b; color: #fbf6ee; border-radius: 14px;
+  padding: .85rem 1rem; font-size: .88rem; line-height: 1.45; box-shadow: var(--shadow-lift);
+  visibility: hidden; opacity: 0; transition: transform .4s var(--ease), opacity .3s, visibility 0s .4s;
+}
+.toast.on { transform: translate(-50%, 0); visibility: visible; opacity: 1; transition: transform .4s var(--ease), opacity .3s; }
+.toast b { color: #f9d5dd; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <strong>Protótipo · Vales</strong>
+  <div class="grupo-chips" role="group" aria-label="Formato">
+    <span>Formato</span>
+    <button class="chip" data-modo="sorteio" aria-pressed="true">A · Sorteio</button>
+    <button class="chip" data-modo="sequencia" aria-pressed="false">B · Sequência</button>
+  </div>
+  <div class="grupo-chips" role="group" aria-label="Como revela">
+    <span>Revelar</span>
+    <button class="chip" data-rev="virar" aria-pressed="true">Virar</button>
+    <button class="chip" data-rev="raspar" aria-pressed="false">Raspar</button>
+  </div>
+  <div class="grupo-chips" role="group" aria-label="Simular a data">
+    <span>Hoje: <strong id="hoje"></strong></span>
+    <button class="chip" data-dias="-1">−1 dia</button>
+    <button class="chip" data-dias="1">+1 dia</button>
+    <button class="chip" data-dias="14">+2 semanas</button>
+    <button class="chip" id="recomecar">Recomeçar</button>
+    <button class="chip" id="noite" aria-pressed="false">Noite</button>
+  </div>
+</div>
+
+<main class="container capitulo">
+  <header class="cab">
+    <p class="eyebrow">Capítulo VI</p>
+    <h2>Vales</h2>
+    <p class="sub-hand">um de cada vez, de duas em duas semanas</p>
+  </header>
+  <p class="intro" id="intro"></p>
+
+  <div id="palco"></div>
+
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <section class="parte" aria-labelledby="carteira-tit">
+    <div class="parte-cab">
+      <h3 id="carteira-tit">Na sua carteira</h3>
+      <p>Quando quiser usar um, é só apertar o botão que eu fico sabendo.</p>
+    </div>
+    <div class="carteira" id="carteira"></div>
+  </section>
+
+  <div class="nota-proto">
+    <p><strong>Como funciona por baixo (nos dois formatos):</strong> cada vale tem uma data fixa no calendário: 25/12, 08/01, 22/01, 05/02, 19/02, 05/03, 19/03 e 02/04. Se ela ficar um mês sem entrar, os vales se acumulam e não se perdem.</p>
+    <p>A ordem dos vales é sorteada <em>uma vez</em>, antes de publicar. Neste protótipo deixei a Surpresa por último de propósito. Assim ela vê o mesmo vale no celular e no computador, e limpar o navegador não sorteia de novo.</p>
+    <p>Os textos dos vales são <span class="exemplo">exemplo</span>. Use os botões lá em cima para mudar a data e ver o tempo passar.</p>
+  </div>
+</main>
+
+<div class="revelar" id="revelar" role="dialog" aria-modal="true" aria-labelledby="rev-eyebrow" hidden>
+  <div class="rev-caixa">
+    <p class="eyebrow" id="rev-eyebrow"></p>
+    <div class="cena"><div class="flip" id="flip"></div></div>
+    <p class="rev-dica" id="rev-dica" aria-live="polite"></p>
+    <div class="centro">
+      <button class="btn" id="guardar">Guardar na carteira</button>
+    </div>
+    <button class="link" id="revelar-tudo" hidden>Revelar de uma vez</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Dados (EXEMPLO) ---------- */
+const VALES = {
+  cinema:    { emoji: "🎬", titulo: "Cinema",     desc: "Você escolhe o filme, eu pago a pipoca. Se for terror, eu seguro sua mão. Ou você segura a minha." },
+  vinho:     { emoji: "🍷", titulo: "Vinho",      desc: "Uma garrafa, duas taças e nenhuma pressa." },
+  maquiagem: { emoji: "💄", titulo: "Maquiagem",  desc: "Uma maquiagem nova pra você. Prometo fingir que sei a diferença entre os tons." },
+  jantinha:  { emoji: "🍝", titulo: "Jantinha",   desc: "Jantar a dois. Você escolhe o lugar, eu cuido do resto." },
+  mc:        { emoji: "🍟", titulo: "McDonald's", desc: "Méqui sem culpa. Batata grande, obviamente." },
+  beijinho:  { emoji: "😘", titulo: "Beijinho",   desc: "Resgate presencial. Pode cobrar quantas vezes quiser." },
+  surpresa:  { emoji: "🎁", titulo: "Surpresa",   desc: "Nem eu sei ainda. Mentira, sei sim." },
+  livro:     { emoji: "📚", titulo: "Livro",      desc: "Um livro novo pra estante. Você escolhe, eu não pergunto quantos ainda faltam ler." },
+};
+/* Ordem sorteada uma vez (no site viria pronta do conteúdo). */
+const ORDEM = ["mc", "cinema", "beijinho", "livro", "vinho", "maquiagem", "jantinha", "surpresa"];
+const N = ORDEM.length;
+const CICLO = 14;
+
+/* ---------- Datas como número do dia (sem fuso) ---------- */
+const dia = (a, m, d) => Math.floor(Date.UTC(a, m - 1, d) / 864e5);
+const INICIO = dia(2026, 12, 25);
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const dataDe = (n) => new Date(n * 864e5);
+const longa = (n) => { const d = dataDe(n); return `${d.getUTCDate() === 1 ? "1º" : d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
+const curta = (n) => { const d = dataDe(n); return `${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}`; };
+const liberaEm = (i) => INICIO + CICLO * i;
+
+/* ---------- Estado ---------- */
+let modo = "sorteio", rev = "virar";
+let hoje = INICIO;
+let abertos = [];          // índices de ORDEM, na ordem em que ela abriu
+let usados = {};           // índice -> dia em que pediu pra usar
+let tirados = new Set();   // posições do monte que já saíram (só visual, no sorteio)
+
+const liberados = () => (hoje < INICIO ? 0 : Math.min(N, Math.floor((hoje - INICIO) / CICLO) + 1));
+const disponiveis = () => liberados() - abertos.length;
+
+/* ---------- Pedacinhos de HTML ---------- */
+const SELO = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5c3 0 4.6 1.8 7.4 2.4 2.9.6 5.1-.2 7 2 1.9 2.1 1 4.4 1.9 7.2.9 2.8 2.7 4 2.6 7s-2 4.2-2.8 7c-.8 2.9.2 5.1-1.8 7.2-2 2.2-4.3 1.3-7.1 2.1-2.8.8-4.2 2.6-7.2 2.6s-4.4-1.9-7.2-2.6c-2.8-.8-5.1.1-7.1-2.1-2-2.1-1-4.3-1.8-7.2C3 25.3 1.1 24 1.1 21s1.8-4.2 2.6-7c.9-2.8 0-5.1 1.9-7.2s4.1-1.4 7-2C15.4 3.3 17 1.5 20 1.5Z" fill="#8E2A48"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#6B1F3A" stroke-width="1.2" opacity=".7"/></svg>`;
+const verso = () => `<div class="verso-vale"><div><div class="v-vale">Vale</div><div class="v-q">? ? ?</div></div></div>`;
+function bilhete(i, { carimbo } = {}) {
+  const v = VALES[ORDEM[i]];
+  return `<article class="vale" aria-label="Vale ${v.titulo}">
+    <div class="vale-canhoto"><span class="vale-num">Nº ${String(i + 1).padStart(2, "0")}</span></div>
+    <div class="vale-corpo">
+      <span class="vale-emoji" aria-hidden="true">${v.emoji}</span>
+      <div>
+        <p class="vale-tipo">Vale</p>
+        <h4 class="vale-titulo">${v.titulo}</h4>
+        <p class="vale-desc">${v.desc}</p>
+        <p class="vale-validade">válido: sem data pra vencer</p>
+      </div>
+    </div>
+    ${carimbo ? `<div class="carimbo">Pedido<br>${curta(carimbo)}</div>` : ""}
+  </article>`;
+}
+
+/* ---------- Render ---------- */
+const $ = (s) => document.querySelector(s);
+const ROT = [-4, 3, -2, 5, 2, -5, 4, -3];
+
+function render() {
+  $("#hoje").textContent = `${curta(hoje)} ${dataDe(hoje).getUTCFullYear()}`;
+  $("#intro").textContent = modo === "sorteio"
+    ? "Escondi oito vales aqui. De duas em duas semanas, libera um. Você escolhe o papelzinho e só descobre o que ganhou na hora de abrir."
+    : "Oito envelopes, um a cada duas semanas. Dá pra ver quando cada um abre. O que tem dentro, só abrindo.";
+  modo === "sorteio" ? renderMonte() : renderEnvelopes();
+  renderStatus();
+  renderCarteira();
+}
+
+function renderMonte() {
+  const pode = disponiveis() > 0;
+  const prox = liberados() < N ? longa(liberaEm(liberados())) : "";
+  let html = `<div class="monte">`;
+  for (let p = 0; p < N; p++) {
+    if (tirados.has(p)) { html += `<div class="papel vazio" aria-hidden="true"></div>`; continue; }
+    html += `<button class="papel ${pode ? "pode" : ""}" style="--rot:${ROT[p]}deg; --i:${p}" data-pos="${p}"
+      ${pode ? "" : "disabled"} aria-label="${pode ? "Tirar este vale" : `Trancado até ${prox}`}">
+      ${verso()}${pode ? "" : `<span class="cadeado" aria-hidden="true">🔒</span>`}
+    </button>`;
+  }
+  $("#palco").innerHTML = html + `</div>`;
+  $("#palco").querySelectorAll(".papel.pode").forEach((b) =>
+    b.addEventListener("click", () => { tirados.add(+b.dataset.pos); abrir(abertos.length); }));
+}
+
+function renderEnvelopes() {
+  let html = `<div class="envelopes">`;
+  for (let i = 0; i < N; i++) {
+    const aberto = abertos.includes(i);
+    const liberado = !aberto && i < liberados();
+    if (aberto) {
+      const v = VALES[ORDEM[i]];
+      html += `<button class="env aberto" data-i="${i}" aria-label="Vale ${v.titulo}, aberto">
+        <span class="emoji" aria-hidden="true">${v.emoji}</span><span class="tit">${v.titulo}</span>
+        <span class="quando">${usados[i] != null ? "pedido ✓" : "na carteira"}</span></button>`;
+    } else {
+      html += `<button class="env ${liberado ? "liberado" : "trancado"}" data-i="${i}" ${liberado ? "" : "disabled"}
+        aria-label="Envelope ${i + 1}, ${liberado ? "pode abrir" : `abre em ${longa(liberaEm(i))}`}">
+        <span class="selo">${SELO}<b>${i + 1}</b></span>
+        <span class="quando">${liberado ? "<strong>pode abrir</strong>" : `🔒 abre <strong>${curta(liberaEm(i))}</strong>`}</span>
+      </button>`;
+    }
+  }
+  $("#palco").innerHTML = html + `</div>`;
+  $("#palco").querySelectorAll(".env.liberado").forEach((b) => b.addEventListener("click", () => abrir(+b.dataset.i)));
+  $("#palco").querySelectorAll(".env.aberto").forEach((b) => b.addEventListener("click", () => {
+    document.getElementById(`cart-${b.dataset.i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }));
+}
+
+function renderStatus() {
+  const lib = liberados(), disp = disponiveis();
+  let grande, peq = "", pct = 0;
+  if (hoje < INICIO) {
+    grande = `O primeiro vale chega no Natal`;
+    peq = `faltam ${INICIO - hoje} ${INICIO - hoje === 1 ? "dia" : "dias"}`;
+  } else if (disp > 0) {
+    grande = disp === 1 ? "Tem um vale esperando você" : `Tem ${disp} vales esperando você`;
+    peq = modo === "sorteio" ? "escolhe um papelzinho ali em cima" : "o envelope que brilha já pode abrir";
+    pct = 100;
+  } else if (lib < N) {
+    const alvo = liberaEm(lib), falta = alvo - hoje;
+    grande = falta === 1 ? "O próximo vale libera amanhã" : `O próximo vale libera em ${falta} dias`;
+    peq = longa(alvo);
+    pct = ((CICLO - falta) / CICLO) * 100;
+  } else {
+    grande = "Você já abriu todos os vales";
+    peq = "(por enquanto)";
+    pct = 100;
+  }
+  const pontos = Array.from({ length: N }, (_, i) =>
+    `<span class="${i < abertos.length ? "aberto" : i < lib ? "liberado" : ""}"></span>`).join("");
+  $("#status").innerHTML = `<p class="grande">${grande}</p><p class="peq">${peq}</p>
+    ${lib < N || disp > 0 ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ""}
+    <div class="pontos" aria-label="${abertos.length} de ${N} vales abertos">${pontos}</div>`;
+}
+
+function renderCarteira() {
+  if (!abertos.length) {
+    $("#carteira").innerHTML = `<p class="vazio-carteira">Ainda vazia. Por pouco tempo.</p>`;
+    return;
+  }
+  $("#carteira").innerHTML = abertos.map((i) => `<div class="item-carteira" id="cart-${i}">
+      ${bilhete(i, { carimbo: usados[i] })}
+      <div class="acoes">${usados[i] != null
+        ? `<span>Pedido em ${longa(usados[i])}. Agora é comigo.</span>`
+        : `<button class="btn btn-peq" data-usar="${i}">Quero usar 💌</button>`}</div>
+    </div>`).join("");
+  $("#carteira").querySelectorAll("[data-usar]").forEach((b) => b.addEventListener("click", () => {
+    const i = +b.dataset.usar, v = VALES[ORDEM[i]];
+    usados[i] = hoje;
+    render();
+    toast(`No site, isto abriria o WhatsApp com: <b>"Quero usar meu Vale ${v.titulo} ${v.emoji}! Quando?"</b>`);
+  }));
+}
+
+/* ---------- Revelação ---------- */
+let atual = null, foco = null;
+function abrir(i) {
+  atual = i; foco = document.activeElement;
+  const flip = $("#flip");
+  $("#rev-eyebrow").textContent = `Vale nº ${i + 1} de ${N}`;
+  flip.className = "flip";
+  $("#guardar").disabled = true;
+  $("#revelar-tudo").hidden = true;
+  $("#rev-dica").textContent = "";
+
+  if (rev === "virar") {
+    flip.innerHTML = `<div class="face costas">${verso()}</div><div class="face frente">${bilhete(i)}</div>`;
+    $("#revelar").hidden = false;
+    setTimeout(() => { flip.classList.add("virado"); }, 450);
+    setTimeout(revelado, 1200);
+  } else {
+    flip.classList.add("sem-giro");
+    flip.innerHTML = `<div class="face" style="position:relative">${bilhete(i)}<canvas class="raspa" aria-hidden="true"></canvas></div>`;
+    $("#revelar").hidden = false;
+    $("#rev-dica").textContent = "raspa com o dedo ♡";
+    $("#revelar-tudo").hidden = false;
+    prepararRaspadinha(flip.querySelector(".raspa"));
+  }
+  $("#guardar").focus({ preventScroll: true });
+}
+function revelado() {
+  if (atual == null || !$("#guardar").disabled) return;
+  const v = VALES[ORDEM[atual]];
+  $("#rev-dica").textContent = `Vale ${v.titulo}! ${v.emoji}`;
+  $("#guardar").disabled = false;
+  $("#revelar-tudo").hidden = true;
+  confete();
+}
+function fechar() {
+  if (atual == null) return;
+  if (!abertos.includes(atual)) abertos.push(atual);
+  atual = null;
+  $("#revelar").hidden = true;
+  render();
+  foco?.focus?.({ preventScroll: true });
+}
+$("#guardar").addEventListener("click", fechar);
+$("#revelar-tudo").addEventListener("click", () => { const c = document.querySelector(".raspa"); c?.classList.add("sumindo"); revelado(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#revelar").hidden && !$("#guardar").disabled) fechar(); });
+
+function prepararRaspadinha(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+  g.addColorStop(0, "#c9a24f"); g.addColorStop(.45, "#f1d28a"); g.addColorStop(.55, "#e9c46f"); g.addColorStop(1, "#b88a35");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.fillStyle = "rgb(107 31 58 / .55)";
+  for (let x = 10; x < r.width; x += 22) for (let y = 10; y < r.height; y += 22) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#6b1f3a"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `600 30px Caveat, cursive`; ctx.fillText("raspe aqui ♡", r.width / 2, r.height / 2);
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 34;
+
+  let desenhando = false, ult = null, passos = 0;
+  const pt = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.addEventListener("pointerdown", (e) => { desenhando = true; ult = pt(e); cv.setPointerCapture(e.pointerId); riscar(ult); });
+  cv.addEventListener("pointermove", (e) => { if (desenhando) riscar(pt(e)); });
+  cv.addEventListener("pointerup", () => { desenhando = false; ult = null; conferir(); });
+  function riscar(p) {
+    ctx.beginPath(); ctx.moveTo(...(ult || p)); ctx.lineTo(...p); ctx.stroke(); ult = p;
+    if (++passos % 12 === 0) conferir();
+  }
+  function conferir() {
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    let vazio = 0, tot = 0;
+    for (let k = 3; k < d.length; k += 4 * 40) { tot++; if (d[k] === 0) vazio++; }
+    if (vazio / tot > 0.5 && !cv.classList.contains("sumindo")) { cv.classList.add("sumindo"); revelado(); }
+  }
+}
+
+function confete() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cores = ["#e0607e", "#d4a657", "#f9d5dd", "#b83a58", "#fbf6ee"];
+  const box = document.createElement("div"); box.className = "confete";
+  for (let k = 0; k < 70; k++) {
+    const i = document.createElement("i");
+    i.style.left = `${Math.random() * 100}%`;
+    i.style.background = cores[k % cores.length];
+    i.style.setProperty("--x", `${(Math.random() - .5) * 160}px`);
+    i.style.setProperty("--r", `${Math.random() * 720 - 360}deg`);
+    i.style.setProperty("--d", `${1.6 + Math.random() * 1.4}s`);
+    i.style.animationDelay = `${Math.random() * .3}s`;
+    box.appendChild(i);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3600);
+}
+
+let tTimer;
+function toast(html) {
+  const t = $("#toast"); t.innerHTML = html; t.classList.add("on");
+  clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove("on"), 4800);
+}
+
+/* ---------- Barra do protótipo ---------- */
+function recomecar() { abertos = []; usados = {}; tirados = new Set(); }
+document.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => {
+  modo = b.dataset.modo; recomecar();
+  document.querySelectorAll("[data-modo]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.querySelectorAll("[data-rev]").forEach((b) => b.addEventListener("click", () => {
+  rev = b.dataset.rev;
+  document.querySelectorAll("[data-rev]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+}));
+document.querySelectorAll("[data-dias]").forEach((b) => b.addEventListener("click", () => { hoje += +b.dataset.dias; render(); }));
+$("#recomecar").addEventListener("click", () => { recomecar(); hoje = INICIO; render(); });
+$("#noite").addEventListener("click", (e) => {
+  const on = document.documentElement.classList.toggle("night");
+  e.currentTarget.setAttribute("aria-pressed", on);
+});
+
+render();
+</script>
+</body>
+</html>

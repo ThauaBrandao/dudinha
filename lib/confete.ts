@@ -10,10 +10,15 @@ async function formas(confetti: Confetti) {
   return [coracao, coracao, "circle" as const];
 }
 
-/** Explosão de corações a partir de um ponto (0..1 da tela). */
-export async function explosaoDeCoracoes(origem = { x: 0.5, y: 0.6 }): Promise<void> {
-  const confetti = await obter();
-  const shapes = await formas(confetti);
+/**
+ * Explosão de corações a partir de um ponto (0..1 da tela).
+ * `alvo`: canvas onde desenhar, para aparecer por cima de um <dialog> aberto com showModal
+ * (a camada superior fica acima de qualquer z-index do canvas padrão, preso no <body>).
+ */
+export async function explosaoDeCoracoes(origem = { x: 0.5, y: 0.6 }, alvo?: HTMLCanvasElement | null): Promise<void> {
+  const global = await obter();
+  const shapes = await formas(global);
+  const confetti = alvo ? global.create(alvo, { resize: true, disableForReducedMotion: true }) : global;
   const base = { origin: origem, colors: CORES_AMOR, shapes, disableForReducedMotion: true, zIndex: 70 };
   confetti({ ...base, particleCount: 70, spread: 80, startVelocity: 42, scalar: 1.3 });
   setTimeout(() => confetti({ ...base, particleCount: 40, spread: 120, startVelocity: 30, scalar: 1 }), 180);
