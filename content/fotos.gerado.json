@@ -5,6 +5,18 @@
     "height": 1026,
     "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAQAgCdASoQAAsAA4BaJZgCdAYrnKKGiyvgAP7eBPSzNceTZyqGgTmK0cBbtyJdnkeH/TM33e2yRfPEl8MkoOhVbSshm8oZg9I9BFYHQrMS9BRvsomvzWmnK8seN3D5BkGBXPV87kUcAAAA"
   },
+  "primeira-foto": {
+    "src": "/fotos/primeira-foto.webp",
+    "width": 1555,
+    "height": 1920,
+    "blurDataURL": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQAgCdASoNABAAA4BaJbACdADc+kicTAvAAP7zW+P9bJYxvE0YAMGjmLJGf9BCn7aH4RGHWtjjItKjiW2PC6jgbj30IjI7FATm37axd3tAmRTQ5lzBIidB5H7aQjd7PC8Do4ZQCvkn2WMgAAA="
+  },
+  "primeiro-vinho": {
+    "src": "/fotos/primeiro-vinho.webp",
+    "width": 720,
+    "height": 1280,
+    "blurDataURL": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACwAQCdASoJABAAA4BaJbACdADZWghAAPlvsyy3oPxApHnW63vLkhxuYkHL0Haw+l7r3Cb4N5YPyn9rtiLZYb++U3H5sZKn4kILrxDN1OXjGyzLW6MRTBhevEAAAA=="
+  },
   "thaua-isaac": {
     "src": "/fotos/thaua-isaac.webp",
     "width": 1200,

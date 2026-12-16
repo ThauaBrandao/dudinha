@@ -60,10 +60,14 @@
     }
   ],
   "galeria": [
-    { "legenda": "Nosso primeiro beijo", "data": "2026-10-18" },
+    {
+      "foto": "/fotos/primeira-foto.jpeg",
+      "legenda": "Nossa primeira foto",
+      "data": "2026-10-17"
+    },
     {
       "foto": "/fotos/thaua_maria_isaac.jpeg",
-      "legenda": "Nossa primeira foto",
+      "legenda": "Vontade de ter filho...",
       "data": "2026-12-11"
     },
     {
