@@ -30,6 +30,14 @@ describe("Finale", () => {
     expect(container.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("botão de voltar: creme do céu noturno, sem a cor de texto do tema claro", () => {
+    render(<Finale {...props} />);
+    const botao = screen.getByRole("button", { name: /Ver de novo desde o início/ });
+    // Sem tailwind-merge (lib/cn): duas cores de texto competiriam e venceria a do tema claro.
+    expect(botao).not.toHaveClass("text-strong");
+    expect(botao).toHaveClass("text-brand-cream-100");
+  });
+
   it("sem frase no céu: só o coração de hoje (nenhuma frase extra)", () => {
     render(<Finale {...props} />);
     expect(screen.queryByText(FRASE_NO_CEU)).toBeNull();

@@ -217,11 +217,7 @@ export function Finale({ frase, apelido, ele, ceu }: Props) {
           transition={{ duration: 1, delay: a3 }}
           className="mt-10 flex flex-col items-center gap-6"
         >
-          <Button
-            variante="ghost"
-            onClick={() => rolarPara(0)}
-            className="text-brand-cream-100 ring-brand-cream-100/30 ring-1 hover:bg-white/10"
-          >
+          <Button variante="noturno" onClick={() => rolarPara(0)}>
             <ArrowUp aria-hidden /> Ver de novo desde o início
           </Button>
           <p className="text-brand-cream-100/70 text-xs tracking-[0.18em] uppercase">

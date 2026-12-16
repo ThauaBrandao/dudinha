@@ -16,6 +16,8 @@ export const buttonVariants = cva(
         soft: "bg-surface-soft text-strong hover:brightness-[0.97]",
         ghost: "text-strong hover:bg-surface-soft/70",
         paper: "bg-paper text-brand-ink-900 shadow-paper hover:brightness-[0.98]",
+        // Contorno creme para seções sempre noturnas (o final), em qualquer tema.
+        noturno: "text-brand-cream-100 ring-1 ring-brand-cream-100/30 hover:bg-white/10",
       },
       tamanho: {
         sm: "min-h-11 px-4 text-sm",
