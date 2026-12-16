@@ -2,6 +2,8 @@
  * Contador do namoro no relógio de parede de São Paulo.
  * Usa Intl (base de fusos do navegador), então cobre o horário de verão anterior a 2019.
  */
+import { luasCheiasEntre } from "./lua";
+
 export const FUSO = "America/Sao_Paulo";
 
 export type Relogio = { ano: number; mes: number; dia: number; hora: number; minuto: number; segundo: number };
@@ -10,7 +12,6 @@ export type Partes = { anos: number; meses: number; dias: number; horas: number;
 const ZERO: Partes = { anos: 0, meses: 0, dias: 0, horas: 0, minutos: 0, segundos: 0 };
 const DIA_MS = 86_400_000;
 const BPM = 75;
-const MES_LUNAR_DIAS = 29.530588;
 
 let formatador: Intl.DateTimeFormat | null = null;
 
@@ -107,6 +108,6 @@ export function curiosidades(inicio: Date, agora: Date): Curiosidades {
     dias,
     batidas: Math.floor((segundos * BPM) / 60),
     finsDeSemana: paraMs(b) < paraMs(a) ? 0 : contarSabados(a, b),
-    luasCheias: Math.floor(dias / MES_LUNAR_DIAS),
+    luasCheias: luasCheiasEntre(inicio, agora),
   };
 }

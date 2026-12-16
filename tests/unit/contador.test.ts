@@ -76,10 +76,15 @@ describe("curiosidades", () => {
     expect(curiosidades(d("2024-03-09T10:00:00-03:00"), d("2024-03-09T20:00:00-03:00")).finsDeSemana).toBe(1);
   });
 
-  it("batidas a 75 bpm e luas cheias a cada ~29,53 dias", () => {
+  it("batidas a 75 bpm", () => {
     const c = curiosidades(d("2024-01-01T00:00:00-03:00"), d("2024-03-01T00:00:00-03:00"));
     expect(c.dias).toBe(60);
     expect(c.batidas).toBe(60 * 24 * 60 * 75);
+  });
+
+  it("conta as luas cheias que aconteceram de verdade, não dias ÷ 29,53", () => {
+    // 58 dias ÷ 29,53 = 1,96 → a média dava 1, mas houve duas luas cheias: 26/10 e 24/11.
+    const c = curiosidades(d("2026-10-18T00:00:00-03:00"), d("2026-12-15T12:00:00-03:00"));
     expect(c.luasCheias).toBe(2);
   });
 });
