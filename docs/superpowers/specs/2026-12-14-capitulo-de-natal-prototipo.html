@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Capítulo de Natal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,0..100;1,9..144,400..600,0..100&display=swap">
+<style>
+/* ---------- Tokens do site (app/globals.css) ---------- */
+:root {
+  --bg: #fff5f7; --surface: #ffffff; --surface-soft: #f9d5dd; --paper: #fbf6ee;
+  --text: #2a1b22; --text-strong: #6b1f3a; --text-muted: #6e5560;
+  --accent: #b83a58; --accent-hover: #9e2f4c; --on-accent: #ffffff;
+  --heart: #e0607e; --gold: #d4a657; --gold-text: #8a6420;
+  --line: rgb(107 31 58 / 0.14);
+  --shadow-soft: 0 1px 2px rgb(107 31 58 / 0.06), 0 8px 24px -8px rgb(107 31 58 / 0.18);
+  --ease: cubic-bezier(.22,.8,.24,1);
+  --display: "Fraunces", Georgia, serif;
+  --sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+  color-scheme: light;
+}
+.night {
+  --bg: #140b1a; --surface: #22142b; --surface-soft: #2e1c38; --paper: #f3eadb;
+  --text: #fbf6ee; --text-strong: #f9d5dd; --text-muted: #c9b3c0;
+  --accent: #f08da5; --accent-hover: #f5a9bb; --on-accent: #140b1a;
+  --heart: #f08da5; --gold-text: #e3c07f; --line: rgb(249 213 221 / 0.16);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
+  font-size: 1rem; line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: clip;
+  transition: background-color .5s, color .5s;
+}
+@media (min-width: 768px) { body { font-size: 1.0625rem; } }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40rem 30rem at 10% 0%, color-mix(in srgb, var(--surface-soft) 55%, transparent), transparent 70%),
+    radial-gradient(36rem 28rem at 100% 60%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%);
+}
+h2, h3, h4 { font-family: var(--display); color: var(--text-strong); font-variation-settings: "SOFT" 60, "opsz" 96; text-wrap: balance; font-weight: 500; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--heart); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; color: inherit; }
+.container { width: 100%; max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 768px) { .container { padding-inline: 2rem; } }
+.hand { font-family: var(--hand); }
+.muted { color: var(--text-muted); }
+
+/* ---------- Barra do protótipo (não vai para o site) ---------- */
+.proto-bar {
+  position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; gap: .5rem 1rem;
+  align-items: center; justify-content: space-between; padding: .55rem 1rem;
+  background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(10px);
+  border-bottom: 1px dashed var(--accent); font-size: .8rem; line-height: 1.35;
+}
+.proto-bar strong { color: var(--text-strong); }
+.proto-bar .acoes { display: flex; gap: .4rem; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: .35rem .8rem; cursor: pointer; white-space: nowrap;
+}
+.chip:hover { border-color: var(--accent); }
+.ideia {
+  display: inline-block; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600;
+  border: 1px dashed var(--accent); color: var(--accent); border-radius: 999px; padding: .2rem .7rem; margin-bottom: .8rem;
+}
+.nota-proto {
+  max-width: 34rem; margin: 1.25rem auto 0; font-size: .8rem; line-height: 1.5; color: var(--text-muted);
+  border-left: 2px dashed var(--accent); padding: .25rem 0 .25rem .8rem;
+}
+.exemplo {
+  display: inline-block; font-family: var(--sans); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  color: #b83a58; border: 1px dashed #b83a58; border-radius: 999px; padding: .1rem .5rem; margin-bottom: .6rem;
+}
+
+/* ---------- Capítulo ---------- */
+.capitulo { padding-block: clamp(4.5rem, 3rem + 6vw, 8rem); }
+.cab { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .75rem; margin-bottom: 2.5rem; }
+.eyebrow { margin: 0; font-size: .75rem; line-height: 1.2; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; color: var(--gold-text); }
+h2 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.08; letter-spacing: -.015em; }
+.sub-hand { margin: .25rem 0 0; font-family: var(--hand); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.1; color: var(--accent); }
+.intro { max-width: 34rem; margin: 0 auto; text-align: center; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.5; color: var(--text-muted); }
+
+.parte { margin-top: clamp(4.5rem, 3rem + 5vw, 7rem); }
+.parte-cab { max-width: 36rem; margin: 0 auto 2.25rem; text-align: center; }
+.parte-cab h3 { margin: 0 0 .5rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.15; }
+.parte-cab p { margin: 0; color: var(--text-muted); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: .75rem 1.4rem; font-weight: 500;
+  box-shadow: var(--shadow-soft); transition: background-color .2s, transform .2s var(--ease);
+}
+.btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-sec {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; cursor: pointer;
+  background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: .7rem 1.3rem; opacity: .85;
+}
+.btn-sec:hover { opacity: 1; }
+.centro { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+
+/* ---------- 1. Estante ---------- */
+.estante-wrap { display: flex; justify-content: center; }
+.estante {
+  --u: min(1.3px, calc((100vw - 2.5rem) / 440));
+  position: relative; padding-top: calc(58 * var(--u)); padding-bottom: 3.2rem;
+}
+.fileira { display: flex; align-items: flex-end; gap: calc(9 * var(--u)); padding-inline: calc(14 * var(--u)); }
+.grupo { position: relative; display: flex; align-items: flex-end; gap: calc(2 * var(--u)); }
+.estojo {
+  padding: calc(6 * var(--u)) calc(4 * var(--u)) 0;
+  border: calc(3 * var(--u)) solid #17323f; border-bottom: 0; border-radius: calc(4 * var(--u)) calc(4 * var(--u)) 0 0;
+  background: linear-gradient(#0c1a22, #142b36);
+  box-shadow: inset 0 calc(8 * var(--u)) calc(12 * var(--u)) rgb(0 0 0 / .45);
+}
+.legenda {
+  position: absolute; left: 50%; top: calc(100% + 18 * var(--u) + .35rem); transform: translateX(-50%);
+  font-family: var(--hand); font-size: 1.2rem; line-height: 1; white-space: nowrap; color: var(--text-muted);
+}
+.legenda-alto {
+  position: absolute; right: 0; bottom: calc(100% + 44 * var(--u)); text-align: right;
+  font-family: var(--hand); font-size: 1.2rem; line-height: 1.05; white-space: nowrap; color: var(--accent);
+}
+.legenda-alto svg { display: block; margin: .15rem 0 0 auto; width: 1.4rem; height: 1.6rem; margin-right: calc(16 * var(--u)); }
+
+.livro {
+  position: relative; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  border: 0; padding: calc(12 * var(--u)) 0 calc(10 * var(--u)); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  border-radius: calc(2 * var(--u)) calc(2 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+  color: #e9c98a;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .42), rgb(0 0 0 / 0) 16%, rgb(255 255 255 / .16) 38%, rgb(255 255 255 / 0) 58%, rgb(0 0 0 / .34)),
+    var(--cor);
+  transition: transform .45s var(--ease), filter .3s;
+}
+.livro:hover, .livro:focus-visible { transform: translateY(calc(-9 * var(--u))); filter: brightness(1.1); }
+.livro.puxado { transform: translateY(calc(-46 * var(--u))) rotate(-2deg); filter: brightness(1.15); }
+.livro .frisos { width: 70%; height: calc(7 * var(--u)); border-block: calc(1.2 * var(--u)) solid currentColor; opacity: .75; flex: none; }
+.livro .titulo {
+  writing-mode: vertical-rl; font-family: var(--display); font-size: calc(10.5 * var(--u)); letter-spacing: .05em;
+  white-space: nowrap; line-height: 1; font-variation-settings: "SOFT" 30, "opsz" 9;
+}
+.livro .num {
+  flex: none; display: grid; place-items: center; width: calc(15 * var(--u)); height: calc(15 * var(--u));
+  border: calc(1 * var(--u)) solid currentColor; border-radius: 50%; font-family: var(--display); font-size: calc(8.5 * var(--u)); opacity: .9;
+}
+.livro .vidro { flex: none; width: calc(14 * var(--u)); height: calc(14 * var(--u)); opacity: .85; }
+/* Marcador de "lido" saindo do topo */
+.livro .fita {
+  position: absolute; top: calc(-18 * var(--u)); left: 50%; width: calc(9 * var(--u)); height: calc(30 * var(--u));
+  transform: translateX(-50%) scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease) .1s;
+  background: linear-gradient(#d4a657, #b8873a); clip-path: polygon(0 0, 50% 14%, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none; z-index: -1;
+}
+.livro.lido .fita { transform: translateX(-50%) scaleY(1); }
+.livro.qa {
+  color: #e2b867;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .5), rgb(0 0 0 / 0) 16%, rgb(255 255 255 / .12) 38%, rgb(255 255 255 / 0) 58%, rgb(0 0 0 / .45)),
+    linear-gradient(180deg, transparent 21%, #8d2a1f 21%, #8d2a1f 23.5%, transparent 23.5%, transparent 76.5%, #8d2a1f 76.5%, #8d2a1f 79%, transparent 79%),
+    var(--cor);
+  border-radius: calc(3 * var(--u));
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(226 184 103 / .35);
+}
+.livro.qa .titulo { font-size: calc(12 * var(--u)); letter-spacing: .12em; text-transform: uppercase; }
+.livro.qa .asa { flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+.livro.qa .ed { flex: none; font-size: calc(6 * var(--u)); letter-spacing: .14em; text-transform: uppercase; writing-mode: vertical-rl; opacity: .8; }
+.vazio {
+  width: calc(27 * var(--u)); height: calc(186 * var(--u)); border-radius: calc(2 * var(--u));
+  border: calc(1.5 * var(--u)) dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  display: grid; place-items: center; color: color-mix(in srgb, var(--accent) 70%, transparent); font-size: calc(16 * var(--u));
+}
+.vazio + .vazio { height: calc(172 * var(--u)); }
+.prateleira {
+  height: calc(18 * var(--u)); margin-inline: calc(-4 * var(--u)); border-radius: calc(3 * var(--u));
+  background: linear-gradient(#946140, #74472d 55%, #5b3520);
+  box-shadow: 0 calc(14 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgb(42 27 34 / .55), inset 0 calc(2 * var(--u)) 0 rgb(255 255 255 / .14);
+}
+
+/* Livro aberto (diálogo) */
+dialog.dlg {
+  border: 0; padding: 0; background: transparent; color: #2a1b22; width: min(46rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); overflow: visible;
+}
+dialog.dlg::backdrop { background: rgb(20 11 26 / .6); backdrop-filter: blur(3px); }
+dialog.dlg[open] .entra { animation: entra .5s var(--ease); }
+@keyframes entra { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+.fechar {
+  position: absolute; top: -.75rem; right: -.25rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-soft); font-size: 1.4rem; line-height: 1; z-index: 2;
+}
+.livro-aberto {
+  display: grid; grid-template-columns: 1fr; background: #fbf6ee; border-radius: 6px; overflow: auto; max-height: calc(100dvh - 2rem);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / .55);
+}
+@media (min-width: 640px) { .livro-aberto { grid-template-columns: 1fr 1fr; } }
+.pagina { padding: 2rem 1.6rem; }
+@media (min-width: 640px) {
+  .pagina { padding: 2.75rem 2.25rem; min-height: 24rem; }
+  .pagina.esq { box-shadow: inset -22px 0 26px -22px rgb(60 30 20 / .35); }
+  .pagina.dir { box-shadow: inset 22px 0 26px -22px rgb(60 30 20 / .35); }
+}
+.pagina.esq { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: .6rem; border-bottom: 1px solid rgb(107 31 58 / .12); }
+@media (min-width: 640px) { .pagina.esq { border-bottom: 0; } }
+.pagina .eyebrow { color: #8a6420; }
+.pagina h4 { margin: 0; color: #6b1f3a; font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1.1; }
+.ornamento { width: 7rem; color: #d4a657; }
+.status { margin: .4rem 0 0; font-size: .9rem; color: #6e5560; }
+.status b { color: #2f7a5b; font-weight: 600; }
+.pagina .btn-sec { color: #6b1f3a; margin-top: .6rem; font-size: .9rem; padding: .55rem 1.1rem; }
+.dedicatoria { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.15rem; line-height: 1.6; color: #2a1b22; font-variation-settings: "SOFT" 100, "opsz" 24; }
+.dedicatoria::first-letter { font-size: 2.6em; float: left; line-height: .9; margin: .05em .08em 0 0; color: #b83a58; font-style: normal; }
+.assinatura { margin: 1.1rem 0 0; text-align: right; font-family: var(--hand); font-size: 1.7rem; line-height: 1; color: #6b1f3a; }
+
+/* ---------- 2. Cartas "Abra quando terminar" ---------- */
+.progresso { max-width: 30rem; margin: 0 auto 2.25rem; text-align: center; }
+.barra { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.barra span { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 16%, transparent); transition: background-color .5s; }
+.barra span.on { background: linear-gradient(90deg, var(--gold), #b8873a); }
+.progresso p { margin: .7rem 0 0; font-size: .9rem; color: var(--text-muted); }
+.envelopes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); gap: 1.25rem 1rem; max-width: 56rem; margin-inline: auto; }
+.env-item { background: none; border: 0; padding: 2.6rem 0 0; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+/* Camadas: fundo (dentro do envelope) < carta < bolso da frente < aba < selo */
+.env {
+  position: relative; display: block; width: 100%; max-width: 10.5rem; aspect-ratio: 3 / 2; border-radius: 4px; perspective: 600px;
+  background: #e6d6bb;
+  box-shadow: 0 1px 2px rgb(42 27 34 / .12), 0 10px 22px -10px rgb(42 27 34 / .4);
+  transition: transform .35s var(--ease);
+}
+.env::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(to top right, transparent calc(50% - .6px), rgb(107 31 58 / .14) 50%, transparent calc(50% + .6px)),
+    linear-gradient(to top left, transparent calc(50% - .6px), rgb(107 31 58 / .14) 50%, transparent calc(50% + .6px)),
+    var(--paper);
+}
+.env-item:hover .env, .env-item:focus-visible .env { transform: translateY(-4px) rotate(-1.5deg); }
+.aba {
+  position: absolute; inset: 0 0 auto 0; z-index: 3; height: 58%; transform-origin: top; transition: transform .6s var(--ease);
+  background: linear-gradient(#efe2cc, #e8d8bd); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .1));
+}
+.selo { position: absolute; z-index: 4; left: 50%; top: 58%; width: 34%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.selo svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgb(42 27 34 / .35)); transition: transform .6s var(--ease), opacity .6s; }
+.selo svg:first-child { clip-path: inset(0 50% 0 0); }
+.selo svg:last-child { clip-path: inset(0 0 0 50%); }
+.aberta .aba, .abrindo .aba { transform: rotateX(180deg) scaleY(.62); background: linear-gradient(#e3d3b8, #d9c6a6); }
+.aberta .selo svg, .abrindo .selo svg { opacity: 0; }
+.abrindo .selo svg:first-child { transform: translate(-40%, 50%) rotate(-35deg); }
+.abrindo .selo svg:last-child { transform: translate(40%, 50%) rotate(35deg); }
+.espiando {
+  position: absolute; z-index: 1; left: 10%; right: 10%; top: 8%; bottom: 6%; background: #fff; border-radius: 2px; opacity: 0;
+  background-image: repeating-linear-gradient(transparent 0 9px, rgb(107 31 58 / .12) 9px 10px); background-position: 0 12px;
+  transition: transform .6s var(--ease) .25s, opacity .3s .25s;
+}
+.aberta .espiando { opacity: 1; transform: translateY(-34%); }
+.aberta .aba { z-index: 0; }
+.env-rotulo { display: flex; flex-direction: column; line-height: 1.15; }
+.env-rotulo small { font-family: var(--hand); font-size: 1.1rem; color: var(--text-muted); }
+.env-rotulo strong { font-family: var(--display); font-weight: 500; font-size: 1rem; color: var(--text-strong); }
+.env-rotulo .lida { font-size: .75rem; color: var(--gold-text); letter-spacing: .1em; text-transform: uppercase; margin-top: .3rem; }
+
+/* Diálogo da carta */
+.palco { background: var(--surface); color: var(--text); border-radius: 18px; padding: 2.25rem 1.5rem 2rem; text-align: center; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .55); max-height: calc(100dvh - 2rem); overflow: auto; }
+.palco.so-carta { background: transparent; box-shadow: none; padding: 0; overflow: visible; }
+.palco .env { max-width: 15rem; margin: 0 auto 1.5rem; }
+.palco .selo { width: 30%; }
+.palco h4 { margin: 0 0 .35rem; font-size: 1.5rem; line-height: 1.2; }
+.palco p { margin: 0; }
+.carta-papel {
+  text-align: left; background: #fbf6ee; color: #2a1b22; border-radius: 4px; padding: 2.2rem 1.8rem 1.8rem; margin: 0 auto; max-width: 30rem;
+  box-shadow: 0 1px 2px rgb(42 27 34 / .1), 0 30px 50px -20px rgb(0 0 0 / .6);
+  animation: sobe .7s var(--ease);
+}
+@keyframes sobe { from { opacity: 0; transform: translateY(40px) rotate(-1deg); } }
+.carta-papel .eyebrow { color: #8a6420; margin-bottom: .4rem; }
+.carta-papel h5 { margin: 0 0 .8rem; font-family: var(--display); font-weight: 500; font-size: 1.35rem; color: #6b1f3a; }
+.carta-papel .eyebrow { margin: 0 0 .4rem; }
+#cp-texto {
+  margin: 0; font-size: 1.05rem; line-height: 2rem;
+  background-image: repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgb(107 31 58 / .14) calc(2rem - 1px) 2rem);
+}
+
+/* ---------- 3. Certificado ---------- */
+.certificado {
+  position: relative; max-width: 34rem; margin: 0 auto; background: #fbf6ee; color: #2a1b22; padding: .7rem;
+  box-shadow: 0 1px 2px rgb(42 27 34 / .1), 0 24px 40px -20px rgb(42 27 34 / .5); transform: rotate(-.6deg);
+}
+.cert-borda {
+  position: relative; border: 2px solid #c99a4a; outline: 1px solid #c99a4a; outline-offset: -8px; padding: 2.5rem 1.5rem 2rem; text-align: center;
+  background: radial-gradient(circle at 50% 40%, rgb(212 166 87 / .1), transparent 65%);
+}
+@media (min-width: 640px) { .cert-borda { padding: 3rem 3rem 2.4rem; } }
+.canto { position: absolute; width: 2.4rem; height: 2.4rem; color: #c99a4a; }
+.canto.tl { top: 4px; left: 4px; } .canto.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+.canto.bl { bottom: 4px; left: 4px; transform: scaleY(-1); } .canto.br { bottom: 4px; right: 4px; transform: scale(-1); }
+.certificado .eyebrow { color: #8a6420; }
+.cert-titulo { margin: .3rem 0 0; font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem); line-height: 1; color: #6b1f3a; letter-spacing: -.01em; }
+.cert-sub { margin: .2rem 0 1.5rem; font-family: var(--hand); font-size: 1.6rem; color: #b83a58; }
+.cert-dados { display: grid; gap: .35rem; margin: 0 auto 1.4rem; max-width: 20rem; text-align: left; font-size: .92rem; }
+.cert-dados div { display: flex; align-items: baseline; gap: .5rem; }
+.cert-dados dt { color: #6e5560; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.cert-dados dd { margin: 0; font-family: var(--display); font-size: 1.05rem; color: #2a1b22; }
+.cert-dados div::after { content: ""; order: 1; flex: 1; border-bottom: 1px dotted rgb(107 31 58 / .3); translate: 0 -.3em; }
+.cert-dados dd { order: 2; }
+.cert-texto { max-width: 24rem; margin: 0 auto; font-family: var(--display); font-style: italic; font-size: 1.05rem; line-height: 1.55; font-variation-settings: "SOFT" 100, "opsz" 24; }
+.cert-rodape { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
+.cert-assin { text-align: left; }
+.cert-assin .hand { font-size: 2rem; line-height: 1; color: #6b1f3a; display: block; }
+.cert-assin small { display: block; border-top: 1px solid rgb(107 31 58 / .35); padding-top: .25rem; margin-top: .15rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #6e5560; }
+.cert-selo { width: 5.5rem; height: 5.5rem; flex: none; transform: rotate(-8deg); filter: drop-shadow(0 3px 4px rgb(42 27 34 / .3)); }
+
+/* ---------- 4. Ex-libris ---------- */
+.exlibris-demo { display: flex; justify-content: center; }
+.folha-livro {
+  position: relative; width: min(19rem, 100%); aspect-ratio: 2 / 3; background: #fbf6ee; color: #2a1b22; border-radius: 2px 6px 6px 2px;
+  box-shadow: inset 14px 0 18px -14px rgb(60 30 20 / .35), 0 1px 2px rgb(42 27 34 / .1), 0 24px 40px -20px rgb(42 27 34 / .5);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2.2rem 1.5rem 1.6rem; text-align: center;
+}
+.folha-livro .impresso { font-family: var(--display); font-size: .78rem; letter-spacing: .3em; text-transform: uppercase; color: rgb(42 27 34 / .4); }
+.folha-livro .impresso-titulo { font-family: var(--display); font-size: 1.5rem; color: rgb(42 27 34 / .35); margin-top: .3rem; letter-spacing: .02em; }
+.carimbo { width: 62%; color: #8e2a48; transform: rotate(-6deg); mix-blend-mode: multiply; opacity: .92; }
+.carimbo text { font-family: var(--display); }
+.folha-livro .editora { font-size: .62rem; letter-spacing: .3em; text-transform: uppercase; color: rgb(42 27 34 / .3); }
+
+/* ---------- 5. Ponte papel ↔ tela ---------- */
+.ponte { display: grid; gap: 2.5rem; justify-items: center; }
+@media (min-width: 760px) { .ponte { grid-template-columns: auto 1fr; align-items: center; max-width: 52rem; margin-inline: auto; } }
+.marcador {
+  width: 11rem; aspect-ratio: 1 / 3; background: #2b1220; color: #f3e3c4; border-radius: 6px; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 1.6rem 1rem 1.2rem; text-align: center;
+  box-shadow: 0 24px 40px -20px rgb(42 27 34 / .6); transform: rotate(3deg);
+  background-image: radial-gradient(circle at 50% 0%, rgb(212 166 87 / .25), transparent 60%);
+}
+.marcador::before { content: ""; position: absolute; top: .7rem; left: 50%; width: .7rem; height: .7rem; translate: -50% 0; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 2px rgb(0 0 0 / .4); }
+.marcador .m-frase { font-family: var(--display); font-style: italic; font-size: 1.05rem; line-height: 1.35; margin-top: 1rem; }
+.marcador .qr {
+  width: 7.5rem; aspect-ratio: 1; border-radius: 6px; background: #fbf6ee; color: #6e5560; display: grid; place-items: center;
+  font-size: .7rem; line-height: 1.3; padding: .6rem; border: 2px dashed #c99a4a; background-clip: padding-box;
+}
+.marcador .m-dica { font-family: var(--hand); font-size: 1.25rem; line-height: 1.1; color: #e2b867; }
+.marcador .m-rodape { font-size: .58rem; letter-spacing: .26em; text-transform: uppercase; opacity: .7; }
+.tag-final { position: relative; width: min(26rem, 100%); justify-self: center; text-align: center; color: #2a1b22; padding: 1.5rem 1.4rem 1.4rem 4.6rem; filter: drop-shadow(0 18px 22px rgb(42 27 34 / .22)); transform: rotate(-2deg); }
+.tag-final .tag-fundo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tag-final .tag-furo { position: absolute; left: 1.9rem; top: 50%; width: 1.1rem; height: 1.1rem; translate: 0 -50%; border-radius: 50%; background: var(--bg); border: 1.5px solid #c99a4a; }
+.tag-final .tag-cordao { position: absolute; left: -2.6rem; top: calc(50% - 2.6rem); width: 5rem; height: 3.75rem; overflow: visible; }
+.tag-final .tag-texto { position: relative; }
+.tag-final .tag-texto p { margin: 0; font-family: var(--display); font-style: italic; font-size: clamp(1rem, .9rem + .5vw, 1.2rem); line-height: 1.45; font-variation-settings: "SOFT" 100, "opsz" 24; }
+.tag-final .tag-texto .hand { font-style: normal; font-family: var(--hand); font-size: 1.6rem; color: #b83a58; margin-top: .35rem; display: block; }
+
+footer.proto-fim { text-align: center; padding: 3rem 1rem 4rem; color: var(--text-muted); font-size: .85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- Impressão ---------- */
+.folha-impressao { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #fff; color: #2a1b22; }
+  body::before { display: none; }
+  body > :not(.folha-impressao) { display: none !important; }
+  body.imp-cert #folha-cert, body.imp-exlibris #folha-exlibris, body.imp-marcador #folha-marcador { display: block; }
+  #folha-cert .certificado { transform: none; box-shadow: none; max-width: 150mm; margin-top: 20mm; }
+  #folha-exlibris .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10mm; }
+  #folha-exlibris .carimbo { width: 100%; transform: none; mix-blend-mode: normal; opacity: 1; }
+  #folha-marcador .grade { display: flex; gap: 8mm; justify-content: center; }
+  #folha-marcador .marcador { transform: none; box-shadow: none; width: 50mm; height: 150mm; aspect-ratio: auto; }
+  #folha-marcador .marcador::before { background: #fff; }
+  .folha-impressao p.corte { font: 9pt var(--sans); color: #6e5560; text-align: center; margin-top: 8mm; }
+}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <span><strong>Protótipo · Capítulo de Natal</strong> · os textos são exemplos, você escreve os seus. Ainda não está no site.</span>
+  <span class="acoes">
+    <button class="chip" id="bt-noite" type="button">🌙 Modo noite</button>
+    <button class="chip" id="bt-zerar" type="button">↺ Fechar as cartas de novo</button>
+  </span>
+</div>
+
+<main>
+<section class="capitulo" id="natal" aria-labelledby="natal-titulo">
+  <div class="container">
+    <header class="cab">
+      <p class="eyebrow">Capítulo V</p>
+      <h2 id="natal-titulo">Capítulo de Natal</h2>
+      <p class="sub-hand">as próximas páginas são suas</p>
+    </header>
+    <p class="intro">Esse capítulo não cabe só aqui. Ele vem em papel, capa dura e uma caixa com oito histórias.</p>
+
+    <!-- 1. Estante -->
+    <div class="parte" id="estante">
+      <div class="parte-cab">
+        <span class="ideia">Ideia 1 · Estante</span>
+        <h3>A sua estante</h3>
+        <p>Toque num livro para tirar ele da prateleira.</p>
+      </div>
+      <div class="estante-wrap">
+        <div class="estante">
+          <div class="fileira" id="fileira">
+            <div class="grupo estojo" id="estojo"><span class="legenda">box Trono de Vidro</span></div>
+            <div class="grupo" id="grupo-qa"><span class="legenda">Quarta Asa</span></div>
+            <div class="grupo" aria-hidden="true">
+              <span class="vazio">+</span><span class="vazio">+</span>
+              <span class="legenda-alto">os próximos,<br>a gente escolhe junto
+                <svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 2c6 4 9 11 9 22"/><path d="M10 19l5 6 4-7"/></svg>
+              </span>
+            </div>
+          </div>
+          <div class="prateleira"></div>
+        </div>
+      </div>
+      <p class="nota-proto">Cada livro do box abre na mesma dedicatória do box, e a Quarta Asa tem a dela. Dá para fazer uma dedicatória por livro, se você quiser escrever nove. Quando ela termina um livro, aparece um marcador dourado saindo do topo dele.</p>
+    </div>
+
+    <!-- 2. Cartas -->
+    <div class="parte" id="cartas">
+      <div class="parte-cab">
+        <span class="ideia">Ideia 2 · Abra quando terminar</span>
+        <h3>Uma carta para cada livro</h3>
+        <p>Cada uma fica lacrada até a última página. Sem spoiler, prometo.</p>
+      </div>
+      <div class="progresso" aria-live="polite">
+        <div class="barra" id="barra"></div>
+        <p id="prog-txt"></p>
+      </div>
+      <div class="envelopes" id="envelopes"></div>
+      <p class="nota-proto">O que ela marca fica salvo no celular dela. No protótipo, o botão "Fechar as cartas de novo" lá em cima apaga tudo para você testar outra vez.</p>
+    </div>
+
+    <!-- 3. Certificado -->
+    <div class="parte" id="certificado-parte">
+      <div class="parte-cab">
+        <span class="ideia">Ideia 3 · Exemplar 1 de 1</span>
+        <h3>Edição limitada</h3>
+        <p>A Quarta Asa é edição especial. Você também é.</p>
+      </div>
+      <div class="certificado" id="certificado">
+        <div class="cert-borda">
+          <svg class="canto tl" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 38V14C2 7 7 2 14 2h24"/><path d="M8 38V18c0-6 4-10 10-10h20"/><circle cx="14" cy="14" r="2.5" fill="currentColor"/></svg>
+          <svg class="canto tr" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 38V14C2 7 7 2 14 2h24"/><path d="M8 38V18c0-6 4-10 10-10h20"/><circle cx="14" cy="14" r="2.5" fill="currentColor"/></svg>
+          <svg class="canto bl" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 38V14C2 7 7 2 14 2h24"/><path d="M8 38V18c0-6 4-10 10-10h20"/><circle cx="14" cy="14" r="2.5" fill="currentColor"/></svg>
+          <svg class="canto br" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 38V14C2 7 7 2 14 2h24"/><path d="M8 38V18c0-6 4-10 10-10h20"/><circle cx="14" cy="14" r="2.5" fill="currentColor"/></svg>
+          <p class="eyebrow">Certificado de</p>
+          <h4 class="cert-titulo">Edição Especial</h4>
+          <p class="cert-sub">limitada a um exemplar</p>
+          <dl class="cert-dados">
+            <div><dt>Título</dt><dd>Maria Eduarda</dd></div>
+            <div><dt>Tiragem</dt><dd>1 exemplar</dd></div>
+            <div><dt>Exemplar</dt><dd>nº 1 de 1</dd></div>
+            <div><dt>Reimpressão</dt><dd>nunca</dd></div>
+            <div><dt>Emitido em</dt><dd>Natal de 2026</dd></div>
+          </dl>
+          <p class="cert-texto">A Quarta Asa que está nas suas mãos é uma edição especial. Você também é, com uma diferença: de você, só existe uma.</p>
+          <div class="cert-rodape">
+            <div class="cert-assin"><span class="hand">Thauã</span><small>quem atesta</small></div>
+            <svg class="cert-selo" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M20 1.5c3 0 4.6 1.8 7.4 2.4 2.9.6 5.1-.2 7 2 1.9 2.1 1 4.4 1.9 7.2.9 2.8 2.7 4 2.6 7s-2 4.2-2.8 7c-.8 2.9.2 5.1-1.8 7.2-2 2.2-4.3 1.3-7.1 2.1-2.8.8-4.2 2.6-7.2 2.6s-4.4-1.9-7.2-2.6c-2.8-.8-5.1.1-7.1-2.1-2-2.1-1-4.3-1.8-7.2C3 25.3 1.1 24 1.1 21s1.8-4.2 2.6-7c.9-2.8 0-5.1 1.9-7.2s4.1-1.4 7-2C15.4 3.3 17 1.5 20 1.5Z" fill="#c99a4a"/>
+              <circle cx="20" cy="20" r="13" fill="none" stroke="#8a6420" stroke-width=".9"/>
+              <circle cx="20" cy="20" r="11.2" fill="none" stroke="#8a6420" stroke-width=".4" stroke-dasharray="1 1.2"/>
+              <text x="20" y="23.6" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="10" font-style="italic" fill="#5a3d10">1/1</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="centro"><button class="btn" type="button" data-imprimir="cert">Imprimir para guardar na Quarta Asa</button></div>
+    </div>
+
+    <!-- 4. Ex-libris -->
+    <div class="parte" id="exlibris">
+      <div class="parte-cab">
+        <span class="ideia">Ideia 4 · Ex-libris</span>
+        <h3>Da biblioteca de Maria Eduarda</h3>
+        <p>Um selo para a primeira página de cada livro: a coroa de vidro e a asa, juntas.</p>
+      </div>
+      <div class="exlibris-demo">
+        <div class="folha-livro">
+          <div>
+            <div class="impresso">Sarah J. Maas</div>
+            <div class="impresso-titulo">Trono de Vidro</div>
+          </div>
+          <svg class="carimbo" data-carimbo viewBox="0 0 200 200"></svg>
+          <div class="editora">primeira página</div>
+        </div>
+      </div>
+      <div class="centro"><button class="btn" type="button" data-imprimir="exlibris">Imprimir folha com 12 selos</button></div>
+      <p class="nota-proto">Imprime em papel adesivo (ou papel comum e cola). É só uma cor, então também dá para mandar fazer um carimbo de verdade com esse desenho.</p>
+    </div>
+
+    <!-- 5. Ponte -->
+    <div class="parte" id="ponte">
+      <div class="parte-cab">
+        <span class="ideia">Ideia 5 · Do papel para a tela</span>
+        <h3>Um marcador que leva até aqui</h3>
+        <p>Um marcador seu, junto com os do box. O QR abre o site direto neste capítulo.</p>
+      </div>
+      <div class="ponte">
+        <div class="marcador" id="marcador">
+          <p class="m-frase">Esse presente tem um capítulo a mais.</p>
+          <div class="qr">QR do site<br>(gerado com o endereço final)</div>
+          <div>
+            <p class="m-dica" style="margin:0 0 .5rem">aponte a câmera aqui</p>
+            <p class="m-rodape" style="margin:0">Capítulo de Natal</p>
+          </div>
+        </div>
+        <div class="tag-final">
+          <svg class="tag-fundo" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M52 2 H390 Q398 2 398 10 V190 Q398 198 390 198 H52 L2 132 V68 Z" fill="#fbf6ee" stroke="#c99a4a" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+            <path d="M56 10 H384 Q390 10 390 16 V184 Q390 190 384 190 H56 L11 129 V71 Z" fill="none" stroke="#c99a4a" stroke-width=".8" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="tag-furo" aria-hidden="true"></span>
+          <svg class="tag-cordao" viewBox="0 0 80 60" aria-hidden="true"><path d="M2 8 C 30 -4, 50 40, 76 36" fill="none" stroke="#b83a58" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <div class="tag-texto">
+            <p>Agora larga o celular um pouquinho. As próximas páginas estão no seu colo.</p>
+            <span class="hand">Feliz Natal ♥</span>
+          </div>
+        </div>
+      </div>
+      <div class="centro"><button class="btn" type="button" data-imprimir="marcador">Imprimir 3 marcadores</button></div>
+      <p class="nota-proto">A etiqueta fecha o capítulo e manda ela de volta para os livros de papel. O QR de verdade eu gero quando o site tiver endereço publicado.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="proto-fim">Fim do protótipo · nada aqui foi para o site ainda</footer>
+
+<!-- Livro aberto -->
+<dialog class="dlg" id="dlg-livro" aria-labelledby="lv-titulo">
+  <button class="fechar" type="button" data-fechar aria-label="Fechar">×</button>
+  <div class="livro-aberto entra">
+    <div class="pagina esq">
+      <p class="eyebrow" id="lv-serie"></p>
+      <h4 id="lv-titulo"></h4>
+      <svg class="ornamento" viewBox="0 0 120 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8h44M74 8h44"/><path d="M60 2l6 6-6 6-6-6z" fill="currentColor"/><circle cx="50" cy="8" r="1.6" fill="currentColor"/><circle cx="70" cy="8" r="1.6" fill="currentColor"/></svg>
+      <p class="status" id="lv-status"></p>
+      <button class="btn-sec" type="button" id="lv-carta">Ver a carta deste livro</button>
+    </div>
+    <div class="pagina dir">
+      <span class="exemplo">texto de exemplo</span>
+      <p class="dedicatoria" id="lv-ded"></p>
+      <p class="assinatura">Thauã</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- Carta -->
+<dialog class="dlg" id="dlg-carta" aria-labelledby="cp-titulo" style="width:min(32rem, calc(100vw - 1.5rem))">
+  <button class="fechar" type="button" data-fechar aria-label="Fechar">×</button>
+  <div class="palco entra" id="cp-palco">
+    <div id="cp-pergunta">
+      <span class="env" id="cp-env"><span class="aba"></span><span class="selo" data-selo></span></span>
+      <h4 id="cp-titulo"></h4>
+      <p class="muted">A carta desse livro só abre depois da última página.</p>
+      <div class="centro" style="margin-top:1.4rem">
+        <button class="btn" type="button" id="cp-sim">Terminei!</button>
+        <button class="btn-sec" type="button" data-fechar>Ainda não</button>
+      </div>
+    </div>
+    <article class="carta-papel" id="cp-carta" hidden>
+      <p class="eyebrow">Abra quando terminar</p>
+      <h5 id="cp-carta-titulo"></h5>
+      <span class="exemplo">texto de exemplo</span>
+      <p id="cp-texto"></p>
+      <p class="assinatura">Thauã</p>
+    </article>
+  </div>
+</dialog>
+
+<!-- Folhas de impressão -->
+<div class="folha-impressao" id="folha-cert"></div>
+<div class="folha-impressao" id="folha-exlibris"><div class="grade"></div><p class="corte">Recorte em volta de cada selo.</p></div>
+<div class="folha-impressao" id="folha-marcador"><div class="grade"></div><p class="corte">Recorte, fure o círculo do topo e passe uma fita.</p></div>
+
+<template id="tpl-carimbo"><svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="arco-cima" d="M 27 100 A 73 73 0 0 1 173 100"/>
+    <path id="arco-baixo" d="M 20 100 A 80 80 0 0 0 180 100"/>
+  </defs>
+  <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  <circle cx="100" cy="100" r="89" fill="none" stroke="currentColor" stroke-width=".8"/>
+  <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" stroke-width=".8"/>
+  <text font-size="14" letter-spacing="5" fill="currentColor"><textPath href="#arco-cima" startOffset="50%" text-anchor="middle">EX · LIBRIS</textPath></text>
+  <text font-size="10.5" letter-spacing="3.2" fill="currentColor"><textPath href="#arco-baixo" startOffset="50%" text-anchor="middle">✦ NATAL DE 2026 ✦</textPath></text>
+  <!-- coroa de vidro -->
+  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M85 84 L87 63 L93 75 L100 55 L107 75 L113 63 L115 84 Z"/>
+    <path d="M100 55 L100 84 M93 75 L96 84 M107 75 L104 84 M87 63 L91 84 M113 63 L109 84" stroke-width=".7"/>
+    <path d="M84 84 h32 v5 h-32 z"/>
+    <path d="M100 85.2 l1.8 1.3 -1.8 1.3 -1.8 -1.3 z" fill="currentColor"/>
+  </g>
+  <!-- asas -->
+  <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M81 80 C74 79 66 74 60 66 C66 68 71 68 75 67 C69 64 65 60 63 55 C70 59 75 62 80 66 C76 62 74 58 74 53 C78 58 81 63 83 70"/>
+    <path transform="translate(200 0) scale(-1 1)" d="M81 80 C74 79 66 74 60 66 C66 68 71 68 75 67 C69 64 65 60 63 55 C70 59 75 62 80 66 C76 62 74 58 74 53 C78 58 81 63 83 70"/>
+  </g>
+  <text x="100" y="118" text-anchor="middle" font-size="19" font-style="italic" fill="currentColor">Maria</text>
+  <text x="100" y="140" text-anchor="middle" font-size="19" font-style="italic" fill="currentColor">Eduarda</text>
+</svg></template>
+
+<script>
+(() => {
+  const DED_BOX = "Escolhi esse box porque são oito histórias, e eu gosto da ideia de te dar uma história longa. Cada vez que você tirar um deles da estante, lembra que fui eu que coloquei ele aí.";
+  const LIVROS = [
+    { id: "lamina",   titulo: "A Lâmina da Assassina",  box: 1, w: 27, cor: "#2c5a68",
+      carta: "Primeiro livro, terminado! Eu queria estar do seu lado na última página só para ver a sua cara. Me liga e me conta qual parte você mais gostou?" },
+    { id: "trono",    titulo: "Trono de Vidro",         box: 2, w: 25, cor: "#24495f",
+      carta: "Dois de nove. Já dá para dizer que você é oficialmente a leitora mais bonita dessa estante. Hoje o abraço é por minha conta." },
+    { id: "coroa",    titulo: "Coroa da Meia-Noite",    box: 3, w: 27, cor: "#1f3a58",
+      carta: "Se esse livro te deixou acordada até tarde, a culpa é minha. E eu não me arrependo nem um pouco." },
+    { id: "herdeira", titulo: "Herdeira do Fogo",       box: 4, w: 32, cor: "#3a3058",
+      carta: "Metade do box! Isso vale um cupom: hoje você escolhe o filme e eu não reclamo." },
+    { id: "rainha",   titulo: "Rainha das Sombras",     box: 5, w: 37, cor: "#2b2444",
+      carta: "Cinco livros. Me manda a sua frase favorita desse? Quero guardar junto com as minhas coisas favoritas, que no caso é você." },
+    { id: "imperio",  titulo: "Império de Tempestades", box: 6, w: 38, cor: "#1e3548",
+      carta: "Seis! Se algum capítulo te deixar sem chão, eu tô aqui para segurar a sua mão." },
+    { id: "torre",    titulo: "Torre do Alvorecer",     box: 7, w: 35, cor: "#3b4a5e",
+      carta: "Sete livros. A essa altura você já conhece esse mundo melhor do que eu conheço o meu bairro." },
+    { id: "reino",    titulo: "Reino de Cinzas",        box: 8, w: 48, cor: "#2d2632",
+      carta: "Você terminou o box inteiro. Oito livros! Isso merece comemoração de verdade, e o próximo da estante a gente escolhe junto." },
+    { id: "quarta",   titulo: "Quarta Asa",             qa: true, w: 34, cor: "#151016",
+      ded: "Esse aqui é edição especial, capa dura, o mais bonito que eu encontrei. Do jeito que você merece. Quero ser o primeiro a saber o que você achou.",
+      carta: "Terminou a Quarta Asa! Agora me fala: valeu a capa dura? Eu acho que sim, mas eu sou suspeito." },
+  ];
+  const TOTAL = LIVROS.length;
+  const porId = Object.fromEntries(LIVROS.map((l) => [l.id, l]));
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const espera = (ms) => new Promise((r) => setTimeout(r, reduz ? 0 : ms));
+
+  // ---- estado (fica no aparelho dela) ----
+  const CHAVE = "capitulo-natal:lidos";
+  let lidos = new Set();
+  try { lidos = new Set(JSON.parse(localStorage.getItem(CHAVE) || "[]")); } catch {}
+  const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify([...lidos])); } catch {} };
+
+  // ---- SVGs ----
+  const SELO_PATH = "M20 1.5c3 0 4.6 1.8 7.4 2.4 2.9.6 5.1-.2 7 2 1.9 2.1 1 4.4 1.9 7.2.9 2.8 2.7 4 2.6 7s-2 4.2-2.8 7c-.8 2.9.2 5.1-1.8 7.2-2 2.2-4.3 1.3-7.1 2.1-2.8.8-4.2 2.6-7.2 2.6s-4.4-1.9-7.2-2.6c-2.8-.8-5.1.1-7.1-2.1-2-2.1-1-4.3-1.8-7.2C3 25.3 1.1 24 1.1 21s1.8-4.2 2.6-7c.9-2.8 0-5.1 1.9-7.2s4.1-1.4 7-2C15.4 3.3 17 1.5 20 1.5Z";
+  const CORACAO = "M20 27.5c-3.6-2.8-8.4-6.2-8.5-10.7-.1-2.8 2.1-4.8 4.5-4.7 1.7.1 3 1.1 4 2.5 1-1.5 2.3-2.6 4.1-2.6 2.5 0 4.4 2.1 4.2 4.9-.2 4.4-4.9 7.8-8.3 10.6Z";
+  const metadeSelo = `<svg viewBox="0 0 40 40"><path d="${SELO_PATH}" fill="#8E2A48"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#6B1F3A" stroke-width="1.2" opacity=".7"/><path d="${CORACAO}" fill="#D4A657" opacity=".9"/></svg>`;
+  const seloHTML = metadeSelo + metadeSelo;
+  const VIDRO = `<svg class="vidro" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M3 15 L4 6 L7.5 11 L10 3 L12.5 11 L16 6 L17 15 Z"/><path d="M10 3 V15" stroke-width=".7"/></svg>`;
+  const ASA = `<svg class="asa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20 C9 15 5 13 2 13 C5 11 8 11 10 12 C6 9 4 6 4 3 C8 6 11 9 12 13 C13 9 16 6 20 3 C20 6 18 9 14 12 C16 11 19 11 22 13 C19 13 15 15 12 20 Z"/></svg>`;
+
+  // ---- 1. estante ----
+  const estojo = document.getElementById("estojo");
+  const grupoQa = document.getElementById("grupo-qa");
+  for (const l of LIVROS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "livro" + (l.qa ? " qa" : "");
+    b.dataset.id = l.id;
+    b.style.setProperty("--w", l.w);
+    b.style.setProperty("--h", l.qa ? 216 : 196);
+    b.style.setProperty("--cor", l.cor);
+    b.innerHTML = l.qa
+      ? `<span class="fita"></span>${ASA}<span class="titulo">${l.titulo}</span><span class="ed">ed. especial</span>`
+      : `<span class="fita"></span><span class="frisos"></span><span class="titulo">${l.titulo}</span>${l.box === 8 ? VIDRO : ""}<span class="num">${l.box}</span>`;
+    b.addEventListener("click", () => abrirLivro(l.id, b));
+    (l.qa ? grupoQa : estojo).insertBefore(b, (l.qa ? grupoQa : estojo).querySelector(".legenda"));
+  }
+
+  const dlgLivro = document.getElementById("dlg-livro");
+  let livroAtual = null;
+  async function abrirLivro(id, botao) {
+    const l = porId[id];
+    livroAtual = { id, botao };
+    botao.classList.add("puxado");
+    document.getElementById("lv-serie").textContent = l.qa ? "Quarta Asa · edição especial" : `Box Trono de Vidro · livro ${l.box} de 8`;
+    document.getElementById("lv-titulo").textContent = l.titulo;
+    document.getElementById("lv-ded").textContent = l.ded || DED_BOX;
+    atualizarStatusLivro();
+    await espera(320);
+    dlgLivro.showModal();
+  }
+  function atualizarStatusLivro() {
+    if (!livroAtual) return;
+    const lido = lidos.has(livroAtual.id);
+    document.getElementById("lv-status").innerHTML = lido
+      ? "<b>✓ Lido.</b> A carta dele já foi aberta."
+      : "Esperando por você. A carta dele ainda está lacrada.";
+    document.getElementById("lv-carta").textContent = lido ? "Reler a carta deste livro" : "Ver a carta deste livro";
+  }
+  dlgLivro.addEventListener("close", () => { livroAtual?.botao.classList.remove("puxado"); });
+  document.getElementById("lv-carta").addEventListener("click", () => {
+    const id = livroAtual.id;
+    dlgLivro.close();
+    abrirCarta(id);
+  });
+
+  // ---- 2. cartas ----
+  const lista = document.getElementById("envelopes");
+  for (const l of LIVROS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "env-item";
+    b.dataset.id = l.id;
+    b.innerHTML = `<span class="env"><span class="espiando"></span><span class="aba"></span><span class="selo">${seloHTML}</span></span>
+      <span class="env-rotulo"><small>abra quando terminar</small><strong>${l.titulo}</strong><span class="lida" hidden>✓ aberta</span></span>`;
+    b.addEventListener("click", () => abrirCarta(l.id));
+    lista.append(b);
+  }
+  const barra = document.getElementById("barra");
+  barra.innerHTML = "<span></span>".repeat(TOTAL);
+
+  const dlgCarta = document.getElementById("dlg-carta");
+  const cpEnv = document.getElementById("cp-env");
+  cpEnv.querySelector("[data-selo]").innerHTML = seloHTML;
+  let cartaAtual = null;
+  function abrirCarta(id) {
+    const l = porId[id];
+    cartaAtual = id;
+    document.getElementById("cp-titulo").innerHTML = `Você terminou <em>${l.titulo}</em>?`;
+    document.getElementById("cp-carta-titulo").textContent = l.titulo;
+    document.getElementById("cp-texto").textContent = l.carta;
+    cpEnv.classList.remove("abrindo");
+    const jaLida = lidos.has(id);
+    document.getElementById("cp-pergunta").hidden = jaLida;
+    document.getElementById("cp-carta").hidden = !jaLida;
+    document.getElementById("cp-palco").classList.toggle("so-carta", jaLida);
+    dlgCarta.showModal();
+  }
+  document.getElementById("cp-sim").addEventListener("click", async () => {
+    cpEnv.classList.add("abrindo");
+    await espera(850);
+    document.getElementById("cp-pergunta").hidden = true;
+    document.getElementById("cp-carta").hidden = false;
+    document.getElementById("cp-palco").classList.add("so-carta");
+    lidos.add(cartaAtual);
+    salvar();
+    render();
+  });
+
+  function render() {
+    for (const b of document.querySelectorAll(".livro")) {
+      const lido = lidos.has(b.dataset.id);
+      b.classList.toggle("lido", lido);
+      b.setAttribute("aria-label", `${porId[b.dataset.id].titulo}${lido ? " (lido)" : ""}. Tirar da estante`);
+    }
+    for (const b of lista.children) {
+      const lido = lidos.has(b.dataset.id);
+      b.classList.toggle("aberta", lido);
+      b.querySelector(".lida").hidden = !lido;
+      b.setAttribute("aria-label", `Carta: abra quando terminar ${porId[b.dataset.id].titulo}${lido ? " (aberta)" : " (lacrada)"}`);
+    }
+    const n = lidos.size;
+    [...barra.children].forEach((s, i) => s.classList.toggle("on", i < n));
+    document.getElementById("prog-txt").textContent =
+      n === 0 ? "Nenhum livro terminado ainda. As 9 cartas estão lacradas."
+      : n === TOTAL ? "Os 9 livros terminados. Todas as cartas abertas ♥"
+      : `${n} de ${TOTAL} livros terminados.`;
+  }
+  render();
+
+  // fechar diálogos
+  for (const d of [dlgLivro, dlgCarta]) {
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    d.querySelectorAll("[data-fechar]").forEach((x) => x.addEventListener("click", () => d.close()));
+  }
+
+  // ---- 4. carimbos ----
+  const tpl = document.getElementById("tpl-carimbo").content.firstElementChild.innerHTML;
+  let n = 0;
+  const carimbo = () => tpl.replaceAll('id="arco-', `id="a${n}-arco-`).replaceAll('href="#arco-', `href="#a${n++}-arco-`);
+  document.querySelectorAll("[data-carimbo]").forEach((s) => { s.innerHTML = carimbo(); });
+  document.querySelector("#folha-exlibris .grade").innerHTML =
+    Array.from({ length: 12 }, () => `<svg class="carimbo" viewBox="0 0 200 200">${carimbo()}</svg>`).join("");
+
+  // ---- impressão ----
+  document.getElementById("folha-cert").append(document.getElementById("certificado").cloneNode(true));
+  document.querySelector("#folha-marcador .grade").innerHTML = document.getElementById("marcador").outerHTML.replace(' id="marcador"', "").repeat(3);
+  const limpar = () => document.body.classList.remove("imp-cert", "imp-exlibris", "imp-marcador");
+  addEventListener("afterprint", limpar);
+  document.querySelectorAll("[data-imprimir]").forEach((b) =>
+    b.addEventListener("click", () => { limpar(); document.body.classList.add("imp-" + b.dataset.imprimir); print(); }),
+  );
+
+  // ---- barra do protótipo ----
+  document.getElementById("bt-noite").addEventListener("click", (e) => {
+    const noite = document.documentElement.classList.toggle("night");
+    e.currentTarget.textContent = noite ? "☀️ Modo dia" : "🌙 Modo noite";
+  });
+  document.getElementById("bt-zerar").addEventListener("click", () => { lidos.clear(); salvar(); render(); });
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ export function GrainOverlay() {
   return (
     <div
       aria-hidden
-      className="some-no-portao pointer-events-none fixed inset-0 z-[60]"
+      className="some-no-portao pointer-events-none fixed inset-0 z-[60] print:hidden"
       style={{ backgroundImage: RUIDO, opacity: "var(--grain-opacity)" }}
     />
   );
